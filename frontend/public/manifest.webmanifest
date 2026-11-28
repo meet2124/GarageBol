@@ -1,0 +1,10 @@
+{
+  "name": "GarageBol",
+  "short_name": "GarageBol",
+  "description": "Your garage. Just speak.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F6F7FB",
+  "theme_color": "#0F1B3D",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

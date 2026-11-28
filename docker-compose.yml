@@ -1,0 +1,25 @@
+# GarageBol - run with:  docker compose up --build   then open http://localhost:3000
+# No .env file and no API keys are required.
+services:
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: sqlite:////data/garagebol.db
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+    volumes:
+      - garagebol-data:/data
+    ports:
+      - "8000:8000" # optional: direct API access / Swagger UI at /docs
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "${APP_PORT:-3000}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  garagebol-data:

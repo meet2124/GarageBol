@@ -1,0 +1,28 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Noto Sans", "Noto Sans Devanagari", "Noto Sans Gujarati", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --color-ink: #0f1b3d;
+  --color-ink-soft: #46506b;
+  --color-surface: #f6f7fb;
+  --color-line: #dde2ee;
+  --color-brand: #1d4ed8;
+  --color-brand-dark: #1e3fae;
+  --color-brand-soft: #e8efff;
+  --color-ok: #15803d;
+  --color-ok-soft: #e4f6ea;
+  --color-wait: #b45309;
+  --color-wait-soft: #fff3dc;
+  --color-bad: #b91c1c;
+  --color-bad-soft: #fde8e8;
+}
+
+html, body, #root { min-height: 100%; }
+body { background: var(--color-surface); color: var(--color-ink); font-family: var(--font-sans); -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid #93b4ff; outline-offset: 2px; }
+
+@keyframes bar { 0%, 100% { transform: scaleY(0.25); } 50% { transform: scaleY(1); } }
+@keyframes ring { 0% { transform: scale(1); opacity: .5; } 100% { transform: scale(1.7); opacity: 0; } }
+.wave-bar { animation: bar 0.9s ease-in-out infinite; transform-origin: center; }
+.mic-ring { animation: ring 1.6s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .wave-bar, .mic-ring { animation: none; } }
