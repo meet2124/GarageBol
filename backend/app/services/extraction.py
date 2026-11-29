@@ -29,11 +29,18 @@ _PARTIAL_RE = re.compile(r"(?<![A-Z0-9])([A-Z]{2})\s*((?:\d\s*){1,2}?)((?:[A-Z]\
 _TOKEN_RE = re.compile(r"[A-Za-z0-9ऀ-ॿ઀-૿]+")
 
 
+# A plate written out as letters and numerals ("GJ 05 AB 1234", "GJ-05-AB-1234", "GJ05AB1234") needed no interpretation.
+_LITERAL_RE = re.compile(r"(?<![A-Za-z0-9])([A-Za-z]{2})[\s\-.]*(\d{2})[\s\-.]*([A-Za-z]{1,3})[\s\-.]*(\d{4})(?!\d)")
+
+
 @dataclass
 class RegResult:
-    status: str  # ok | missing | invalid
+    status: str  # ok | missing | invalid | ambiguous
     value: str | None = None  # compact form, e.g. GJ05AB1234
     raw: str | None = None
+    # high = written as letters + numerals; check = rebuilt from spoken words/letter names/script, so the mechanic must verify it
+    confidence: str = "high"
+    candidates: tuple[str, ...] = ()  # ambiguous: every different valid plate that was heard
 
 
 def _split_letter_names(tok: str) -> str | None:
@@ -94,13 +101,25 @@ def format_registration(compact: str) -> str:
     return " ".join(m.groups()) if m else compact
 
 
+def _plate_confidence(text: str, compact: str) -> str:
+    return "high" if any("".join(m.groups()).upper() == compact for m in _LITERAL_RE.finditer(text)) else "check"
+
+
 def find_registration(text: str) -> RegResult:
     s = _plate_text(text)
     invalid_raw = None
+    valid: list[str] = []
     for m in _PLATE_RE.finditer(s):
         if m.group(1) in STATE_CODES:
-            return RegResult("ok", compact_registration(*m.groups()))
-        invalid_raw = invalid_raw or m.group(0).strip()
+            compact = compact_registration(*m.groups())
+            if compact not in valid:
+                valid.append(compact)
+        else:
+            invalid_raw = invalid_raw or m.group(0).strip()
+    if len(valid) > 1:  # never pick one on the mechanic's behalf
+        return RegResult("ambiguous", raw=" / ".join(format_registration(c) for c in valid), candidates=tuple(valid))
+    if valid:
+        return RegResult("ok", valid[0], confidence=_plate_confidence(text, valid[0]))
     if invalid_raw:
         return RegResult("invalid", raw=invalid_raw)
     for m in _PARTIAL_RE.finditer(s):  # plausible plate with wrong digit count, e.g. "GJ 05 AB 12"
@@ -201,12 +220,17 @@ def _item_label(item: DraftItem, lang: str) -> str:
 
 def validate(draft: DraftJob, reg: RegResult | None = None) -> list[Issue]:
     issues: list[Issue] = []
-    if reg and reg.status == "invalid":
+    if reg and reg.status == "ambiguous":
+        issues.append(Issue(code="ambiguous_registration", severity="blocking", message=messages.msg("plate_ambiguous", options=reg.raw or "")))
+    elif reg and reg.status == "invalid":
         issues.append(Issue(code="invalid_registration", severity="blocking", message=messages.msg("bad_registration", raw=reg.raw or "")))
     elif not draft.vehicle_number:
         issues.append(Issue(code="missing_registration", severity="blocking", message=messages.msg("no_vehicle_number")))
     elif not re.fullmatch(r"[A-Z]{2}\d{2}[A-Z]{1,3}\d{4}", draft.vehicle_number) or draft.vehicle_number[:2] not in STATE_CODES:
         issues.append(Issue(code="invalid_registration", severity="blocking", message=messages.msg("bad_registration", raw=draft.vehicle_number)))
+    if reg and reg.status == "ok" and reg.confidence == "check" and draft.vehicle_number == reg.value:
+        # Insufficient certainty: the number was rebuilt from spoken words. Ask - never assume.
+        issues.append(Issue(code="check_registration", severity="warning", message=messages.msg("plate_check", number=format_registration(reg.value or ""))))
     if not draft.items:
         issues.append(Issue(code="missing_items", severity="blocking", message=messages.msg("no_items")))
     if not draft.vehicle_model:
@@ -219,15 +243,26 @@ def can_confirm(issues: list[Issue]) -> bool:
 
 
 def readback(draft: DraftJob) -> LocalizedText:
+    """A short, natural read-back of EXACTLY what is on the job card: the number, the model if known, what was reported
+    (complaints) and what was requested (parts/services), then the question. Nothing is added, nothing is priced."""
     parts = {}
     for lang in ("en", "hi", "gu"):
-        items = messages.raw("and", lang).join(_item_label(i, lang) for i in draft.items)
-        parts[lang] = messages.raw("readback", lang).format(
-            model=draft.vehicle_model or messages.raw("generic_vehicle", lang),
-            number=spoken_registration(draft.vehicle_number or "", lang),
-            items=items,
-            question=messages.raw("confirm_question", lang),
-        )
+        join = messages.raw("and", lang).join
+        low = (lambda s: s[:1].lower() + s[1:]) if lang == "en" else (lambda s: s)  # mid-sentence English labels are not capitalised
+        number = spoken_registration(draft.vehicle_number or "", lang)
+        first = (messages.raw("rb_vehicle_model", lang).format(model=draft.vehicle_model, number=number) if draft.vehicle_model
+                 else messages.raw("rb_vehicle", lang).format(number=number))
+        complaints = [i for i in draft.items if i.kind == "issue"]
+        work = [i for i in draft.items if i.kind != "issue"]
+        sentences = [first]
+        if complaints:
+            sentences.append(messages.raw("rb_complaints", lang).format(items=join(low(_item_label(i, lang)) for i in complaints)))
+        if work:
+            sentences.append(messages.raw("rb_work", lang).format(items=join(low(_item_label(i, lang)) for i in work)))
+        if not draft.items:
+            sentences.append(messages.raw("rb_nothing", lang))
+        sentences.append(messages.raw("confirm_question", lang))
+        parts[lang] = " ".join(sentences)
     return LocalizedText(**parts)
 
 
@@ -270,7 +305,7 @@ def is_history_question(text: str) -> bool:
 
 @dataclass
 class ReplyResult:
-    intent: str  # confirm | reject | update | unclear
+    intent: str  # confirm | reject | update | unclear | conflict
     draft: DraftJob
     reg: RegResult | None = None
 
@@ -280,6 +315,12 @@ def apply_reply(transcript: str, draft: DraftJob) -> ReplyResult:
     updated = draft.model_copy(deep=True)
     changed = False
     reg = find_registration(transcript)
+    if reg.status == "ok" and draft.vehicle_number and reg.value != draft.vehicle_number:
+        model = find_model(transcript)
+        if find_items(transcript) or (model and model != draft.vehicle_model):
+            # A DIFFERENT plate together with new work is a new job, not a correction. Never swap the plate or merge the
+            # work into the old draft on the mechanic's behalf; the caller asks which one is meant. (A plate alone is a correction.)
+            return ReplyResult("conflict", draft, reg)
     if reg.status == "ok" and reg.value != updated.vehicle_number:
         updated.vehicle_number, changed = reg.value, True
     model = find_model(transcript)

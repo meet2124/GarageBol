@@ -2,6 +2,8 @@
 *.db
 *.db-journal
 data/
+!backend/app/data/
+!backend/app/data/**
 __pycache__/
 *.pyc
 .pytest_cache/
@@ -12,3 +14,7 @@ dist/
 coverage/
 .DS_Store
 *.log
+
+# Local speech-evaluation data: personal voice recordings and results are never committed
+backend/eval/audio/
+backend/eval/results/

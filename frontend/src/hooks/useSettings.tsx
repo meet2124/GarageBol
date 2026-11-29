@@ -6,12 +6,18 @@ interface Settings {
   language: LanguageChoice
   provider: ProviderChoice
   theme: ThemeChoice
+  /** Read the job back aloud automatically after it is understood. */
   speakReplies: boolean
   autoListen: boolean
+  /** Speaking speed for the read-back (0.6 slow - 1.4 fast). */
+  voiceRate: number
+  /** Chosen voice per language (a voiceURI); empty = the first matching voice. */
+  voiceUris: Record<string, string>
 }
 
 const KEY = 'garagebol.settings'
-const DEFAULTS: Settings = { language: 'hi-IN', provider: 'auto', theme: 'system', speakReplies: true, autoListen: true }
+// Light is the default on purpose: GarageBol is a bright workspace with a dark navigation, not a dark app.
+const DEFAULTS: Settings = { language: 'hi-IN', provider: 'auto', theme: 'light', speakReplies: true, autoListen: true, voiceRate: 0.95, voiceUris: {} }
 
 function load(): Settings {
   try {

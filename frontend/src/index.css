@@ -1,38 +1,53 @@
 @import "tailwindcss";
 
-/* ---- Design tokens. Light is default; dark follows the OS unless the user picks a theme in Settings. ---- */
+/* =====================================================================================================================
+   GarageBol design system - tokens.  See docs/DESIGN_SYSTEM.md.
+   Colour: light is the default; dark follows the OS unless the user picks a theme in Settings.
+   Spacing: Tailwind's 4px scale, used as 4 / 8 / 12 / 16 / 24 / 32 (p-1 p-2 p-3 p-4 p-6 p-8). Cards use p-4 (mobile) / p-5.
+   Radius:  lg (8px) controls, xl (12px) cards, full for chips/avatars.   Touch targets: at least 44px (min-h-11).
+   ===================================================================================================================== */
 :root {
-  --bg: #f4f5f8;
+  --bg: #f6f3ee;            /* warm off-white workspace */
   --panel: #ffffff;
-  --panel-2: #eef0f5;
-  --line: #dde1ea;
-  --ink: #0d1424;
-  --ink-soft: #566178;
-  --faint: #b9c0cf;
-  --brand: #2557e6;
-  --brand-dark: #1b44bd;
-  --brand-soft: #e7eeff;
-  --ok: #12794a;
-  --ok-soft: #e3f5ec;
-  --wait: #9a5b06;
-  --wait-soft: #fff1d6;
+  --panel-2: #f0ece4;       /* warm tint: hover, tracks, quiet fills */
+  --line: #e4ded3;
+  --ink: #161b27;           /* charcoal */
+  --ink-soft: #566074;      /* slate */
+  --faint: #bdb6a8;
+  --brand: #2150f0;         /* electric blue */
+  --brand-dark: #1a3fc4;
+  --brand-soft: #e8eeff;
+  --ok: #0f7544;
+  --ok-soft: #dff4e8;
+  --wait: #8f5200;
+  --wait-soft: #fff0d0;
   --bad: #b3261e;
-  --bad-soft: #fde9e7;
-  --nav: #0b1530;
-  --nav-ink: #c9d3ee;
-  --ring: #6f97ff;
+  --bad-soft: #fde8e6;
+  --nav: #0a1530;           /* deep navy */
+  --nav-ink: #c3cde8;
+  --ring: #5b88ff;
+  --on-brand: #ffffff;   /* text/icons ON a brand / ok / bad fill - white in light, near-black in dark (the fills are lighter there) */
+  --on-ok: #ffffff;
+  --on-bad: #ffffff;
+  --nav-2: #101e3f;         /* raised navy: hover / active fills in the sidebar */
+  --shadow-card: 0 1px 2px rgb(40 30 10 / .04), 0 2px 8px -4px rgb(40 30 10 / .07);
+  --shadow-pop: 0 18px 40px -8px rgb(12 19 48 / .28), 0 2px 6px rgb(12 19 48 / .08);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #090e1c; --panel: #111a2f; --panel-2: #18233f; --line: #25324f; --ink: #e8ecf6; --ink-soft: #98a4be; --faint: #3a4866;
-    --brand: #4a78f5; --brand-dark: #6d91ff; --brand-soft: #172a57; --ok: #43c68a; --ok-soft: #10301f; --wait: #f0b24d; --wait-soft: #35280d;
-    --bad: #ff8077; --bad-soft: #3b1714; --nav: #070b17; --nav-ink: #aab6d6; --ring: #86a6ff;
+    --bg: #080d1b; --panel: #101a2e; --panel-2: #172340; --line: #25324f; --ink: #e8ecf6; --ink-soft: #9aa6c0; --faint: #3a4866;
+    --brand: #5a84f7; --brand-dark: #7c9eff; --brand-soft: #0f1d44; --ok: #46c98d; --ok-soft: #0f301f; --wait: #f2b552; --wait-soft: #35280d;
+    --bad: #ff857c; --bad-soft: #3b1714; --nav: #060a16; --nav-2: #0d1630; --nav-ink: #a9b5d5; --ring: #86a6ff;
+    --on-brand: #06102a; --on-ok: #04140c; --on-bad: #2a0805;
+    --shadow-card: 0 1px 2px rgb(0 0 0 / .35); --shadow-pop: 0 14px 36px rgb(0 0 0 / .55);
   }
 }
 :root[data-theme="dark"] {
-  --bg: #090e1c; --panel: #111a2f; --panel-2: #18233f; --line: #25324f; --ink: #e8ecf6; --ink-soft: #98a4be; --faint: #3a4866;
-  --brand: #4a78f5; --brand-dark: #6d91ff; --brand-soft: #172a57; --ok: #43c68a; --ok-soft: #10301f; --wait: #f0b24d; --wait-soft: #35280d;
-  --bad: #ff8077; --bad-soft: #3b1714; --nav: #070b17; --nav-ink: #aab6d6; --ring: #86a6ff;
+  --bg: #080d1b; --panel: #101a2e; --panel-2: #172340; --line: #25324f; --ink: #e8ecf6; --ink-soft: #9aa6c0; --faint: #3a4866;
+  --brand: #5a84f7; --brand-dark: #7c9eff; --brand-soft: #0f1d44; --ok: #46c98d; --ok-soft: #0f301f; --wait: #f2b552; --wait-soft: #35280d;
+  --bad: #ff857c; --bad-soft: #3b1714; --nav: #060a16; --nav-2: #0d1630; --nav-ink: #a9b5d5; --ring: #86a6ff;
+  --on-brand: #06102a; --on-ok: #04140c; --on-bad: #2a0805;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / .35); --shadow-pop: 0 14px 36px rgb(0 0 0 / .55);
 }
 
 @theme inline {
@@ -56,23 +71,56 @@
   --color-bad-soft: var(--bad-soft);
   --color-nav: var(--nav);
   --color-nav-ink: var(--nav-ink);
+  --color-nav-2: var(--nav-2);
+  --color-on-brand: var(--on-brand);
+  --color-on-ok: var(--on-ok);
+  --color-on-bad: var(--on-bad);
+  --shadow-card: var(--shadow-card);
+  --shadow-pop: var(--shadow-pop);
 }
 
+/* ---- Typography scale (one place to change it). Body is 15px / 1.5. ---- */
+@utility t-hero    { font-size: 2rem; line-height: 2.4rem; font-weight: 700; letter-spacing: -.02em; }                    /* dashboard greeting */
+@utility t-display { font-size: 1.75rem; line-height: 2.1rem; font-weight: 650; letter-spacing: -.015em; }   /* hero numbers, plates */
+@utility t-title   { font-size: 1.375rem; line-height: 1.8rem; font-weight: 650; letter-spacing: -.01em; }   /* page titles */
+@utility t-heading { font-size: 1rem; line-height: 1.5rem; font-weight: 600; }                                 /* card titles */
+@utility t-body    { font-size: .9375rem; line-height: 1.5rem; }
+@utility t-small   { font-size: .8125rem; line-height: 1.25rem; }
+@utility t-label   { font-size: .75rem; line-height: 1rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }  /* section labels */
+
 html, body, #root { min-height: 100%; }
+/* One content column for every page: max width + the same gutter. Pages choose a width with data-w. */
+.page { margin-inline: auto; width: 100%; max-width: 72rem; }
 body {
   background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 15px; line-height: 1.5;
-  -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
 }
 :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 6px; }
 input, select, textarea { color: var(--ink); background: var(--panel); }
-input::placeholder { color: var(--ink-soft); opacity: .7; }
+input::placeholder, textarea::placeholder { color: var(--ink-soft); opacity: .75; }
 ::selection { background: var(--brand-soft); }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+summary { list-style: none; } summary::-webkit-details-marker { display: none; }
 .plate { font-family: var(--font-mono); letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+/* Range slider: a visible track and thumb in the brand colour (the native one is nearly invisible on a warm background). */
+input[type=range].slider { -webkit-appearance: none; appearance: none; height: 1.5rem; background: transparent; }
+input[type=range].slider::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: linear-gradient(to right, var(--brand) var(--fill, 50%), var(--line) var(--fill, 50%)); }
+input[type=range].slider::-moz-range-track { height: 6px; border-radius: 999px; background: var(--line); }
+input[type=range].slider::-moz-range-progress { height: 6px; border-radius: 999px; background: var(--brand); }
+input[type=range].slider::-webkit-slider-thumb { -webkit-appearance: none; margin-top: -7px; height: 20px; width: 20px; border-radius: 999px; background: var(--panel); border: 2px solid var(--brand); box-shadow: var(--shadow-card); }
+input[type=range].slider::-moz-range-thumb { height: 16px; width: 16px; border-radius: 999px; background: var(--panel); border: 2px solid var(--brand); }
 .skeleton { background: linear-gradient(90deg, var(--panel-2) 25%, var(--line) 50%, var(--panel-2) 75%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; border-radius: 8px; }
 
 @keyframes shimmer { to { background-position: -200% 0; } }
 @keyframes ring { 0% { transform: scale(1); opacity: .45; } 100% { transform: scale(1.65); opacity: 0; } }
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pop { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes bar { 0%, 100% { transform: scaleY(.35); } 50% { transform: scaleY(1); } }
 .mic-ring { animation: ring 1.7s ease-out infinite; }
 .rise { animation: rise .22s ease-out both; }
-@media (prefers-reduced-motion: reduce) { .mic-ring, .rise, .skeleton { animation: none; } * { transition-duration: 0s !important; } }
+.fade-in { animation: fade .15s ease-out both; }
+.pop-in { animation: pop .18s ease-out both; }
+.idle-bar { animation: bar 1.6s ease-in-out infinite; transform-origin: center; }
+@media (prefers-reduced-motion: reduce) { .mic-ring, .rise, .skeleton, .fade-in, .pop-in, .idle-bar { animation: none; } * { transition-duration: 0s !important; } }

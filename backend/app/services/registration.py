@@ -15,7 +15,7 @@ _FULL = re.compile(r"([A-Z]{2})(\d{2})([A-Z]{1,3})(\d{4})")
 
 @dataclass
 class RegistrationParse:
-    status: str  # valid | invalid | partial | missing
+    status: str  # valid | invalid | partial | missing | ambiguous
     original: str  # exactly what was said/typed
     normalized: str | None = None  # compact, e.g. GJ05AB1234 (only when valid)
     formatted: str | None = None  # GJ 05 AB 1234
@@ -23,17 +23,20 @@ class RegistrationParse:
     parts: dict[str, str] = field(default_factory=dict)
     problems: list[str] = field(default_factory=list)
     editable: bool = True
+    confidence: str = "high"  # high | check: rebuilt from spoken words, so the mechanic should verify it
 
 
 def parse_registration(text: str) -> RegistrationParse:
     original = text.strip()
     reg = find_registration(original)
+    if reg.status == "ambiguous":
+        return RegistrationParse("ambiguous", original, interpreted=reg.raw, problems=[f"More than one vehicle number was heard: {reg.raw}. Say or type the right one."])
     if reg.status == "ok" and reg.value:
         m = _FULL.fullmatch(reg.value)
         assert m
         return RegistrationParse(
             "valid", original, reg.value, format_registration(reg.value), format_registration(reg.value),
-            dict(zip(("state", "district", "series", "number"), m.groups())),
+            dict(zip(("state", "district", "series", "number"), m.groups())), confidence=reg.confidence,
         )
     squashed = _plate_text(original)
     m = _PARTIAL_RE.search(squashed)

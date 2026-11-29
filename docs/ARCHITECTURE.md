@@ -38,4 +38,4 @@ SQLite tables: garage, vehicles, jobs, repair_items, price_list. Integer rupees.
 Design tokens live in `src/index.css` (`:root` + dark overrides); Tailwind utilities (`bg-panel`, `text-ink-soft`, `border-line`, `bg-brand`…) map to them, so a theme change touches one file.
 
 ## Compatibility
-No V1 endpoint was removed or changed incompatibly. `language` now accepts 10 codes (superset of the old 3). `/api/health` keeps `speech_provider` (now `"browser"`) and adds `server_speech_providers`. `voice_provider.py` (an unused marker) was replaced by `app/speech/`.
+No V1 endpoint was removed or changed incompatibly. `language` now accepts 10 codes (superset of the old 3). `/api/health` keeps `speech_provider` (now the configured default, `"sarvam"`, plus `speech_provider_ready`) and adds `server_speech_providers`. `voice_provider.py` (an unused marker) was replaced by `app/speech/`.

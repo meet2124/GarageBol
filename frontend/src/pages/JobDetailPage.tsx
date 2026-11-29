@@ -28,7 +28,7 @@ export default function JobDetailPage() {
   }, [id])
   useEffect(load, [load])
 
-  if (error && !job) return <Notice action={<Button variant="secondary" className="min-h-10" onClick={load}>Retry</Button>}>{error}</Notice>
+  if (error && !job) return <Notice action={<Button variant="secondary" size="sm" onClick={load}>Retry</Button>}>{error}</Notice>
   if (!job) return <Spinner />
 
   const locked = job.status === 'completed'
@@ -47,6 +47,7 @@ export default function JobDetailPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader
+        crumbs={[{ label: 'All jobs', to: '/jobs' }, { label: job.job_number }]}
         title={formatRegistration(job.vehicle_number)}
         subtitle={`${job.vehicle_model ?? 'Model not recorded'} · ${job.job_number} · ${formatDateTime(job.created_at)}`}
         action={<StatusBadge status={job.status} />}

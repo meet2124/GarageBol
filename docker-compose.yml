@@ -9,8 +9,23 @@ services:
     environment:
       DATABASE_URL: sqlite:////data/garagebol.db
       SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
-      # Optional server-side speech engines. All empty by default = browser speech only.
-      SPEECH_PROVIDER: ${SPEECH_PROVIDER:-auto}
+      # Speech engine. Default: Sarvam Saaras v4. With no SARVAM_API_KEY the app still starts and the UI says Sarvam is unavailable
+      # (browser speech is then offered, clearly labelled). The key is read by the BACKEND only - the frontend container gets no secrets.
+      SPEECH_PROVIDER: ${SPEECH_PROVIDER:-sarvam}
+      SARVAM_API_KEY: ${SARVAM_API_KEY:-}
+      SARVAM_MODEL: ${SARVAM_MODEL:-saaras:v4}
+      SARVAM_MODE: ${SARVAM_MODE:-codemix}
+      SARVAM_KEYTERMS: ${SARVAM_KEYTERMS:-}
+      SARVAM_TIMEOUT_SECONDS: ${SARVAM_TIMEOUT_SECONDS:-30}
+      SARVAM_API_URL: ${SARVAM_API_URL:-https://api.sarvam.ai/speech-to-text}
+      SARVAM_TTS_LANGUAGES: ${SARVAM_TTS_LANGUAGES:-gu-IN}   # server-side voice (Sarvam Bulbul) for languages the browser cannot speak
+      SARVAM_TTS_MODEL: ${SARVAM_TTS_MODEL:-bulbul:v3}
+      SARVAM_TTS_SPEAKER: ${SARVAM_TTS_SPEAKER:-shubh}
+      SARVAM_TTS_TIMEOUT_SECONDS: ${SARVAM_TTS_TIMEOUT_SECONDS:-20}
+      SARVAM_TTS_URL: ${SARVAM_TTS_URL:-https://api.sarvam.ai/text-to-speech}
+      SARVAM_USE_CORRECTION_HINTS: ${SARVAM_USE_CORRECTION_HINTS:-true} # saved corrections (plain workshop terms only) may be sent as hints; false = never
+      WORKSHOP_VOCABULARY_FILE: ${WORKSHOP_VOCABULARY_FILE:-} # optional path (inside the container) to your own vocabulary JSON
+      # Optional alternative engines (unchanged)
       WHISPER_MODEL: ${WHISPER_MODEL:-}
       WHISPER_CACHE: /data/whisper
       SPEECH_CLOUD_API_KEY: ${SPEECH_CLOUD_API_KEY:-}

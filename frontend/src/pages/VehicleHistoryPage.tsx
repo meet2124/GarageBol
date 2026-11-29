@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Volume2 } from 'lucide-react'
-import { Button, Card, DemoBadge, EmptyState, Notice, PageHeader, Spinner, StatusBadge } from '../components/layout/ui'
+import { DemoBadge, EmptyState, Notice, PageHeader, Spinner, StatusBadge } from '../components/layout/ui'
+import { AssistantPanel } from '../components/voice/AssistantPanel'
 import { useSettings } from '../hooks/useSettings'
 import { ApiError, api } from '../services/api'
-import { speak } from '../services/speech'
 import type { VehicleHistory } from '../types'
 import { formatDate, formatRegistration, itemLabel } from '../utils/format'
 
 export default function VehicleHistoryPage() {
   const { registration } = useParams()
-  const { language } = useSettings()
+  const { language, voiceRate, voiceUris } = useSettings()
   const [h, setH] = useState<VehicleHistory | null>(null)
   const [missing, setMissing] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -29,9 +29,8 @@ export default function VehicleHistoryPage() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <PageHeader title={formatRegistration(h.registration)} subtitle={`${h.model ?? 'Model not recorded'} · ${h.jobs.length} job${h.jobs.length === 1 ? '' : 's'}`}
-        action={<Button variant="secondary" onClick={() => void speak(h.summary, language === 'auto' ? 'hi-IN' : language)}><Volume2 size={18} /> Speak last repair</Button>} />
-      <Card className="mb-4 bg-brand-soft/60"><p className="text-xs font-semibold uppercase tracking-wider text-brand-dark">Last repair</p><p className="mt-1 font-semibold">{h.summary.en}</p></Card>
+      <PageHeader crumbs={[{ label: 'Jobs', to: '/jobs' }, { label: 'Vehicle history' }, { label: formatRegistration(h.registration) }]} title={formatRegistration(h.registration)} subtitle={`${h.model ?? 'Model not recorded'} · ${h.jobs.length} job${h.jobs.length === 1 ? '' : 's'}`} />
+      <div className="mb-5"><AssistantPanel said={h.summary} lang={language === 'auto' ? 'hi-IN' : language} id={`history-${h.registration}`} rate={voiceRate} voiceUris={voiceUris} autoSpeak={false} /></div>
       <ol className="space-y-3 border-l-2 border-line pl-4">
         {h.jobs.map((j) => (
           <li key={j.id} className="relative">

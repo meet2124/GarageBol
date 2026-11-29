@@ -98,7 +98,7 @@ export function RepairItemsEditor({ rows, onChange, priceList, readOnly }: {
                 + {p.name} · {rupees(p.unit_price)}
               </button>
             ))}
-            <Button variant="ghost" className="min-h-10" onClick={() => onChange([...rows, { name: 'New part', kind: 'part', placement: null, quantity: 1, unit_price: null, catalog_key: null }])}>
+            <Button variant="ghost" size="sm" onClick={() => onChange([...rows, { name: 'New part', kind: 'part', placement: null, quantity: 1, unit_price: null, catalog_key: null }])}>
               <Plus size={16} /> Custom item
             </Button>
           </div>

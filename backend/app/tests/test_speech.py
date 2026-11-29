@@ -31,7 +31,10 @@ class FakeProvider:
 
 
 @pytest.fixture(autouse=True)
-def reset_registry():
+def reset_registry(monkeypatch):
+    monkeypatch.setenv("SPEECH_PROVIDER", "auto")  # these tests cover the generic provider scan; Sarvam's default path is in test_sarvam.py
+    monkeypatch.delenv("SARVAM_API_KEY", raising=False)
+    service.set_registry(None)
     yield
     service.set_registry(None)
 
@@ -73,7 +76,7 @@ def test_transcribe_happy_path_returns_structured_result_and_cleans_temp(client)
     assert isinstance(b["duration_ms"], int)
     import os
     assert fake.seen_files and not os.path.exists(fake.seen_files[0])
-    assert fake.calls[0][0] == "hi-IN" and "Brake" in (fake.calls[0][1] or "")
+    assert fake.calls[0][0] == "hi-IN" and "brake" in (fake.calls[0][1] or "").lower()
 
 
 def test_vocabulary_hint_can_be_disabled(client):

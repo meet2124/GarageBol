@@ -14,21 +14,9 @@ from collections import defaultdict
 from pathlib import Path
 
 from app.services.extraction import build_draft, can_confirm, validate
+from app.services.metrics import wer  # noqa: F401  (shared, tested metric; used when a reference+hypothesis pair is supplied)
 
 HERE = Path(__file__).parent
-
-
-def wer(reference: str, hypothesis: str) -> float:
-    r, h = reference.split(), hypothesis.split()
-    d = [[0] * (len(h) + 1) for _ in range(len(r) + 1)]
-    for i in range(len(r) + 1):
-        d[i][0] = i
-    for j in range(len(h) + 1):
-        d[0][j] = j
-    for i in range(1, len(r) + 1):
-        for j in range(1, len(h) + 1):
-            d[i][j] = min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (r[i - 1] != h[j - 1]))
-    return d[-1][-1] / max(1, len(r))
 
 
 def evaluate():

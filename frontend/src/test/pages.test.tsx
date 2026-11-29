@@ -12,10 +12,12 @@ const mocks = vi.hoisted(() => ({
   speechProviders: vi.fn(),
   garage: vi.fn(async () => ({ name: 'Raju Motors' })),
   priceList: vi.fn(async () => []),
+  memory: vi.fn(async () => []),
+  vocabulary: vi.fn(async () => null),
 }))
 vi.mock('../services/api', async (orig) => ({
   ...(await orig<typeof import('../services/api')>()),
-  api: { listJobs: mocks.listJobs, speechProviders: mocks.speechProviders, garage: mocks.garage, priceList: mocks.priceList },
+  api: { listJobs: mocks.listJobs, speechProviders: mocks.speechProviders, garage: mocks.garage, priceList: mocks.priceList, memory: mocks.memory, vocabulary: mocks.vocabulary },
 }))
 
 const job = (over: Partial<JobSummary>): JobSummary => ({
@@ -81,7 +83,7 @@ describe('settings', () => {
     expect(screen.getByText(/No SPEECH_CLOUD_API_KEY set/)).toBeInTheDocument()
     expect(screen.getAllByText(/Tested languages: none recorded yet/).length).toBeGreaterThan(0)
     expect(screen.getByText(/Active now:/)).toBeInTheDocument()
-    expect(screen.getByText(/Data & privacy/i)).toBeInTheDocument()
+    expect(screen.getByText(/Advanced & privacy/i)).toBeInTheDocument()
   })
 
   it('persists theme choice and applies it to the document', async () => {

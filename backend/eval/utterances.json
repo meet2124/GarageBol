@@ -1,37 +1,460 @@
 [
-  {"id": "en-01", "group": "english", "text": "Activa, number GJ 05 AB 1234, front brake problem and engine oil change.", "plate": "GJ05AB1234", "model": "Activa", "items": ["brake_problem", "oil_change"]},
-  {"id": "en-02", "group": "english", "text": "Splendor KA 01 CD 5678 needs a spark plug and air filter.", "plate": "KA01CD5678", "model": "Splendor", "items": ["spark_plug", "air_filter"]},
-  {"id": "en-03", "group": "english", "text": "Pulsar MH 12 XY 4321 chain sprocket replacement and clutch cable.", "plate": "MH12XY4321", "model": "Pulsar", "items": ["chain_sprocket", "clutch_cable"]},
-  {"id": "en-04", "group": "english", "text": "Jupiter GJ 01 AA 9999 general servicing and gear oil.", "plate": "GJ01AA9999", "model": "Jupiter", "items": ["general_service", "gear_oil"]},
-  {"id": "en-05", "group": "english", "text": "Bullet RJ 14 BC 2020 battery check and puncture.", "plate": "RJ14BC2020", "model": "Bullet", "items": ["battery", "tyre"]},
-  {"id": "en-06", "group": "english", "text": "Shine DL 03 CA 1111 carburetor cleaning and accelerator cable.", "plate": "DL03CA1111", "model": "Shine", "items": ["carburetor", "accelerator_cable"]},
-  {"id": "hin-01", "group": "hinglish", "text": "Activa ka front brake change karna hai, GJ 05 AB 1234.", "plate": "GJ05AB1234", "model": "Activa", "items": ["brake_problem"]},
-  {"id": "hin-02", "group": "hinglish", "text": "Splendor ka chain loose hai, tight kar do. GJ 06 CD 4321.", "plate": "GJ06CD4321", "model": "Splendor", "items": ["chain"]},
-  {"id": "hin-03", "group": "hinglish", "text": "Sir, engine oil aur air filter dono change karna. Apache GJ 18 AB 7777.", "plate": "GJ18AB7777", "model": "Apache", "items": ["oil_change", "air_filter"]},
-  {"id": "hin-04", "group": "hinglish", "text": "Passion UP 32 AB 1010 ka clutch plate aur labour charge lagana.", "plate": "UP32AB1010", "model": "Passion", "items": ["clutch_plate", "labour"]},
-  {"id": "hin-05", "group": "hinglish", "text": "HF Deluxe MP 09 AB 5050 mein wheel alignment aur tyre replacement.", "plate": "MP09AB5050", "model": "HF Deluxe", "items": ["wheel_alignment", "tyre_replacement"]},
-  {"id": "hi-01", "group": "hindi", "text": "एक्टिवा का ब्रेक पैड बदलना है, नंबर GJ 05 AB 1234", "plate": "GJ05AB1234", "model": "Activa", "items": ["brake_pad"]},
-  {"id": "hi-02", "group": "hindi", "text": "स्प्लेंडर में ऑयल बदलना है और स्पार्क प्लग भी", "plate": null, "model": "Splendor", "items": ["oil_change", "spark_plug"]},
-  {"id": "hi-03", "group": "hindi", "text": "जी जे ज़ीरो फाइव ए बी वन टू थ्री फोर, बैटरी चेक करनी है", "plate": "GJ05AB1234", "model": null, "items": ["battery"]},
-  {"id": "hi-04", "group": "hindi", "text": "जीजे शून्य पाँच एबी एक दो तीन चार पल्सर क्लच की समस्या", "plate": "GJ05AB1234", "model": "Pulsar", "items": ["clutch"]},
-  {"id": "gu-01", "group": "gujarati", "text": "આ એક્ટિવાનું ઓઇલ ચેન્જ કરવાનું છે.", "plate": null, "model": "Activa", "items": ["oil_change"]},
-  {"id": "gu-02", "group": "gujarati", "text": "બાઈકનું પાછળનું બ્રેક પેડ બદલવાનું છે.", "plate": null, "model": null, "items": ["brake_pad"]},
-  {"id": "gu-03", "group": "gujarati", "text": "જી જે ઝીરો ફાઇવ એ બી વન ટુ થ્રી ફોર સ્પ્લેન્ડર ચેન ની સમસ્યા", "plate": "GJ05AB1234", "model": "Splendor", "items": ["chain"]},
-  {"id": "gu-04", "group": "gujarati", "text": "જીજે શૂન્ય પાંચ એબી એક બે ત્રણ ચાર, એર ફિલ્ટર બદલવું", "plate": "GJ05AB1234", "model": null, "items": ["air_filter"]},
-  {"id": "gu-05", "group": "gujarati", "text": "જ્યુપિટરમાં બેટરી અને હેડલાઇટની સમસ્યા છે", "plate": null, "model": "Jupiter", "items": ["battery", "headlight"]},
-  {"id": "mix-gu-01", "group": "gujarati-english", "text": "Activa નું front brake pad change કરવાનું છે, GJ 05 AB 1234.", "plate": "GJ05AB1234", "model": "Activa", "items": ["brake_pad"]},
-  {"id": "mix-gu-02", "group": "gujarati-english", "text": "Splendor નો engine oil અને air filter બદલવાનો છે", "plate": null, "model": "Splendor", "items": ["oil_change", "air_filter"]},
-  {"id": "mix-hi-01", "group": "hindi-english", "text": "Shine का clutch cable टूट गया है, GJ 01 AB 0001", "plate": "GJ01AB0001", "model": "Shine", "items": ["clutch_cable"]},
-  {"id": "mix-hi-02", "group": "hindi-english", "text": "Unicorn में general service और puncture का काम है", "plate": null, "model": "Unicorn", "items": ["general_service", "tyre"]},
-  {"id": "plate-01", "group": "registration", "text": "GJ zero five AB one two three four", "plate": "GJ05AB1234", "model": null, "items": []},
-  {"id": "plate-02", "group": "registration", "text": "G J zero five A B one two three four", "plate": "GJ05AB1234", "model": null, "items": []},
-  {"id": "plate-03", "group": "registration", "text": "GJ-05  AB-1234 brake", "plate": "GJ05AB1234", "model": null, "items": ["brake_problem"]},
-  {"id": "plate-04", "group": "registration", "text": "gj zero five ab ek do teen char", "plate": "GJ05AB1234", "model": null, "items": []},
-  {"id": "plate-05", "group": "registration", "text": "GJ zero five AB one two three", "plate": null, "model": null, "items": [], "note": "incomplete plate must stay unknown"},
-  {"id": "plate-06", "group": "registration", "text": "XX 05 AB 1234 brake problem", "plate": null, "model": null, "items": ["brake_problem"], "note": "invalid state code must be rejected"},
-  {"id": "noise-01", "group": "noisy-simulated", "text": "Activa... uh... GJ 05 AB 1234... brake... brake pad change karo", "plate": "GJ05AB1234", "model": "Activa", "items": ["brake_pad"], "note": "text with fillers; NOT real audio noise"},
-  {"id": "noise-02", "group": "noisy-simulated", "text": "hello hello Splendor GJ 06 ... CD 4321 chain chain loose", "plate": "GJ06CD4321", "model": "Splendor", "items": ["chain"], "note": "a pause (punctuation) inside a plate is tolerated; no character is added"},
-  {"id": "vocab-01", "group": "vocabulary", "text": "break pad aur ear filter change karna hai Activa GJ 05 AB 1234", "plate": "GJ05AB1234", "model": "Activa", "items": ["brake_pad"], "note": "'ear filter' is a mis-hearing; only proposed as correction, not extracted"},
-  {"id": "vocab-02", "group": "vocabulary", "text": "Access ka injector aur brake shoe check karo", "plate": null, "model": "Access", "items": ["injector", "brake_shoe"]},
-  {"id": "vocab-03", "group": "vocabulary", "text": "Classic 350 ka gear oil aur oil filter", "plate": null, "model": "Classic", "items": ["gear_oil", "oil_filter"]}
+  {
+    "id": "en-01",
+    "group": "english",
+    "text": "Activa, number GJ 05 AB 1234, front brake problem and engine oil change.",
+    "plate": "GJ05AB1234",
+    "model": "Activa",
+    "items": [
+      "brake_problem",
+      "oil_change"
+    ]
+  },
+  {
+    "id": "en-02",
+    "group": "english",
+    "text": "Splendor KA 01 CD 5678 needs a spark plug and air filter.",
+    "plate": "KA01CD5678",
+    "model": "Splendor",
+    "items": [
+      "spark_plug",
+      "air_filter"
+    ]
+  },
+  {
+    "id": "en-03",
+    "group": "english",
+    "text": "Pulsar MH 12 XY 4321 chain sprocket replacement and clutch cable.",
+    "plate": "MH12XY4321",
+    "model": "Pulsar",
+    "items": [
+      "chain_sprocket",
+      "clutch_cable"
+    ]
+  },
+  {
+    "id": "en-04",
+    "group": "english",
+    "text": "Jupiter GJ 01 AA 9999 general servicing and gear oil.",
+    "plate": "GJ01AA9999",
+    "model": "Jupiter",
+    "items": [
+      "general_service",
+      "gear_oil"
+    ]
+  },
+  {
+    "id": "en-05",
+    "group": "english",
+    "text": "Bullet RJ 14 BC 2020 battery check and puncture.",
+    "plate": "RJ14BC2020",
+    "model": "Bullet",
+    "items": [
+      "battery",
+      "tyre"
+    ]
+  },
+  {
+    "id": "en-06",
+    "group": "english",
+    "text": "Shine DL 03 CA 1111 carburetor cleaning and accelerator cable.",
+    "plate": "DL03CA1111",
+    "model": "Shine",
+    "items": [
+      "carburetor",
+      "accelerator_cable"
+    ]
+  },
+  {
+    "id": "hin-01",
+    "group": "hinglish",
+    "text": "Activa ka front brake change karna hai, GJ 05 AB 1234.",
+    "plate": "GJ05AB1234",
+    "model": "Activa",
+    "items": [
+      "brake_problem"
+    ]
+  },
+  {
+    "id": "hin-02",
+    "group": "hinglish",
+    "text": "Splendor ka chain loose hai, tight kar do. GJ 06 CD 4321.",
+    "plate": "GJ06CD4321",
+    "model": "Splendor",
+    "items": [
+      "chain"
+    ]
+  },
+  {
+    "id": "hin-03",
+    "group": "hinglish",
+    "text": "Sir, engine oil aur air filter dono change karna. Apache GJ 18 AB 7777.",
+    "plate": "GJ18AB7777",
+    "model": "Apache",
+    "items": [
+      "oil_change",
+      "air_filter"
+    ]
+  },
+  {
+    "id": "hin-04",
+    "group": "hinglish",
+    "text": "Passion UP 32 AB 1010 ka clutch plate aur labour charge lagana.",
+    "plate": "UP32AB1010",
+    "model": "Passion",
+    "items": [
+      "clutch_plate",
+      "labour"
+    ]
+  },
+  {
+    "id": "hin-05",
+    "group": "hinglish",
+    "text": "HF Deluxe MP 09 AB 5050 mein wheel alignment aur tyre replacement.",
+    "plate": "MP09AB5050",
+    "model": "HF Deluxe",
+    "items": [
+      "wheel_alignment",
+      "tyre_replacement"
+    ]
+  },
+  {
+    "id": "hi-01",
+    "group": "hindi",
+    "text": "एक्टिवा का ब्रेक पैड बदलना है, नंबर GJ 05 AB 1234",
+    "plate": "GJ05AB1234",
+    "model": "Activa",
+    "items": [
+      "brake_pad"
+    ]
+  },
+  {
+    "id": "hi-02",
+    "group": "hindi",
+    "text": "स्प्लेंडर में ऑयल बदलना है और स्पार्क प्लग भी",
+    "plate": null,
+    "model": "Splendor",
+    "items": [
+      "oil_change",
+      "spark_plug"
+    ]
+  },
+  {
+    "id": "hi-03",
+    "group": "hindi",
+    "text": "जी जे ज़ीरो फाइव ए बी वन टू थ्री फोर, बैटरी चेक करनी है",
+    "plate": "GJ05AB1234",
+    "model": null,
+    "items": [
+      "battery"
+    ]
+  },
+  {
+    "id": "hi-04",
+    "group": "hindi",
+    "text": "जीजे शून्य पाँच एबी एक दो तीन चार पल्सर क्लच की समस्या",
+    "plate": "GJ05AB1234",
+    "model": "Pulsar",
+    "items": [
+      "clutch"
+    ]
+  },
+  {
+    "id": "gu-01",
+    "group": "gujarati",
+    "text": "આ એક્ટિવાનું ઓઇલ ચેન્જ કરવાનું છે.",
+    "plate": null,
+    "model": "Activa",
+    "items": [
+      "oil_change"
+    ]
+  },
+  {
+    "id": "gu-02",
+    "group": "gujarati",
+    "text": "બાઈકનું પાછળનું બ્રેક પેડ બદલવાનું છે.",
+    "plate": null,
+    "model": null,
+    "items": [
+      "brake_pad"
+    ]
+  },
+  {
+    "id": "gu-03",
+    "group": "gujarati",
+    "text": "જી જે ઝીરો ફાઇવ એ બી વન ટુ થ્રી ફોર સ્પ્લેન્ડર ચેન ની સમસ્યા",
+    "plate": "GJ05AB1234",
+    "model": "Splendor",
+    "items": [
+      "chain"
+    ]
+  },
+  {
+    "id": "gu-04",
+    "group": "gujarati",
+    "text": "જીજે શૂન્ય પાંચ એબી એક બે ત્રણ ચાર, એર ફિલ્ટર બદલવું",
+    "plate": "GJ05AB1234",
+    "model": null,
+    "items": [
+      "air_filter"
+    ]
+  },
+  {
+    "id": "gu-05",
+    "group": "gujarati",
+    "text": "જ્યુપિટરમાં બેટરી અને હેડલાઇટની સમસ્યા છે",
+    "plate": null,
+    "model": "Jupiter",
+    "items": [
+      "battery",
+      "headlight"
+    ]
+  },
+  {
+    "id": "mix-gu-01",
+    "group": "gujarati-english",
+    "text": "Activa નું front brake pad change કરવાનું છે, GJ 05 AB 1234.",
+    "plate": "GJ05AB1234",
+    "model": "Activa",
+    "items": [
+      "brake_pad"
+    ]
+  },
+  {
+    "id": "mix-gu-02",
+    "group": "gujarati-english",
+    "text": "Splendor નો engine oil અને air filter બદલવાનો છે",
+    "plate": null,
+    "model": "Splendor",
+    "items": [
+      "oil_change",
+      "air_filter"
+    ]
+  },
+  {
+    "id": "mix-hi-01",
+    "group": "hindi-english",
+    "text": "Shine का clutch cable टूट गया है, GJ 01 AB 0001",
+    "plate": "GJ01AB0001",
+    "model": "Shine",
+    "items": [
+      "clutch_cable"
+    ]
+  },
+  {
+    "id": "mix-hi-02",
+    "group": "hindi-english",
+    "text": "Unicorn में general service और puncture का काम है",
+    "plate": null,
+    "model": "Unicorn",
+    "items": [
+      "general_service",
+      "tyre"
+    ]
+  },
+  {
+    "id": "plate-01",
+    "group": "registration",
+    "text": "GJ zero five AB one two three four",
+    "plate": "GJ05AB1234",
+    "model": null,
+    "items": []
+  },
+  {
+    "id": "plate-02",
+    "group": "registration",
+    "text": "G J zero five A B one two three four",
+    "plate": "GJ05AB1234",
+    "model": null,
+    "items": []
+  },
+  {
+    "id": "plate-03",
+    "group": "registration",
+    "text": "GJ-05  AB-1234 brake",
+    "plate": "GJ05AB1234",
+    "model": null,
+    "items": [
+      "brake_problem"
+    ]
+  },
+  {
+    "id": "plate-04",
+    "group": "registration",
+    "text": "gj zero five ab ek do teen char",
+    "plate": "GJ05AB1234",
+    "model": null,
+    "items": []
+  },
+  {
+    "id": "plate-05",
+    "group": "registration",
+    "text": "GJ zero five AB one two three",
+    "plate": null,
+    "model": null,
+    "items": [],
+    "note": "incomplete plate must stay unknown"
+  },
+  {
+    "id": "plate-06",
+    "group": "registration",
+    "text": "XX 05 AB 1234 brake problem",
+    "plate": null,
+    "model": null,
+    "items": [
+      "brake_problem"
+    ],
+    "note": "invalid state code must be rejected"
+  },
+  {
+    "id": "noise-01",
+    "group": "noisy-simulated",
+    "text": "Activa... uh... GJ 05 AB 1234... brake... brake pad change karo",
+    "plate": "GJ05AB1234",
+    "model": "Activa",
+    "items": [
+      "brake_pad"
+    ],
+    "note": "text with fillers; NOT real audio noise"
+  },
+  {
+    "id": "noise-02",
+    "group": "noisy-simulated",
+    "text": "hello hello Splendor GJ 06 ... CD 4321 chain chain loose",
+    "plate": "GJ06CD4321",
+    "model": "Splendor",
+    "items": [
+      "chain"
+    ],
+    "note": "a pause (punctuation) inside a plate is tolerated; no character is added"
+  },
+  {
+    "id": "vocab-01",
+    "group": "vocabulary",
+    "text": "break pad aur ear filter change karna hai Activa GJ 05 AB 1234",
+    "plate": "GJ05AB1234",
+    "model": "Activa",
+    "items": [
+      "brake_pad"
+    ],
+    "note": "'ear filter' is a mis-hearing; only proposed as correction, not extracted"
+  },
+  {
+    "id": "vocab-02",
+    "group": "vocabulary",
+    "text": "Access ka injector aur brake shoe check karo",
+    "plate": null,
+    "model": "Access",
+    "items": [
+      "injector",
+      "brake_shoe"
+    ]
+  },
+  {
+    "id": "vocab-03",
+    "group": "vocabulary",
+    "text": "Classic 350 ka gear oil aur oil filter",
+    "plate": null,
+    "model": "Classic",
+    "items": [
+      "gear_oil",
+      "oil_filter"
+    ]
+  },
+  {
+    "id": "brand-01",
+    "group": "vocabulary",
+    "text": "Honda Activa, number GJ 23 AB 1023, brake adjustment and washing.",
+    "plate": "GJ23AB1023",
+    "model": "Activa",
+    "items": [
+      "brake_adjustment",
+      "washing"
+    ]
+  },
+  {
+    "id": "brand-02",
+    "group": "vocabulary",
+    "text": "TVS Jupiter GJ 05 AB 1234 puncture repair",
+    "plate": "GJ05AB1234",
+    "model": "Jupiter",
+    "items": [
+      "puncture_repair"
+    ]
+  },
+  {
+    "id": "brand-03",
+    "group": "vocabulary",
+    "text": "Royal Enfield Classic GJ 01 CD 5678 engine oil change and servicing",
+    "plate": "GJ01CD5678",
+    "model": "Classic",
+    "items": [
+      "oil_change",
+      "general_service"
+    ]
+  },
+  {
+    "id": "brand-04",
+    "group": "vocabulary",
+    "text": "Bajaj Pulsar, GJ 05 AB 1234, spark plug and clutch plate",
+    "plate": "GJ05AB1234",
+    "model": "Pulsar",
+    "items": [
+      "spark_plug",
+      "clutch_plate"
+    ]
+  },
+  {
+    "id": "hi-svc-01",
+    "group": "hindi",
+    "text": "एक्टिवा, जी जे दो तीन ए बी एक शून्य दो तीन, ब्रेक एडजस्टमेंट और वॉशिंग",
+    "plate": "GJ23AB1023",
+    "model": "Activa",
+    "items": [
+      "brake_adjustment",
+      "washing"
+    ]
+  },
+  {
+    "id": "gu-svc-01",
+    "group": "gujarati",
+    "text": "એક્ટિવા, જી જે બે ત્રણ એ બી એક શૂન્ય બે ત્રણ, પંચર રિપેર અને બ્રેક એડજસ્ટમેન્ટ",
+    "plate": "GJ23AB1023",
+    "model": "Activa",
+    "items": [
+      "puncture_repair",
+      "brake_adjustment"
+    ]
+  },
+  {
+    "id": "hinglish-svc-01",
+    "group": "hinglish",
+    "text": "Splendor hai, G J zero five A B one two three four, brake adjust aur wash karna hai",
+    "plate": "GJ05AB1234",
+    "model": "Splendor",
+    "items": [
+      "brake_adjustment",
+      "washing"
+    ]
+  },
+  {
+    "id": "plate-digits-01",
+    "group": "plates",
+    "text": "Passion, G J two three A B one zero two three, chain sprocket",
+    "plate": "GJ23AB1023",
+    "model": "Passion",
+    "items": [
+      "chain_sprocket"
+    ]
+  },
+  {
+    "id": "plate-gu-01",
+    "group": "plates",
+    "text": "એક્સેસ, જી જે બે ત્રણ એ બી એક શૂન્ય બે ત્રણ, બેટરી",
+    "plate": "GJ23AB1023",
+    "model": "Access",
+    "items": [
+      "battery"
+    ]
+  }
 ]

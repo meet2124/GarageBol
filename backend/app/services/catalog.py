@@ -1,6 +1,8 @@
 """Static knowledge used by the deterministic extractor: repair catalog, vehicle models, plate rules."""
 from dataclasses import dataclass
 
+from app.services.workshop_vocabulary import VOCAB
+
 # Valid Indian RTO state/UT series codes. A plate whose first two letters are not here is rejected, never "fixed".
 STATE_CODES = set(
     "AN AP AR AS BR CH CG DD DL DN GA GJ HP HR JH JK KA KL LA LD MH ML MN MP MZ NL OD OR PB PY RJ SK TN TG TR TS UK UP WB".split()
@@ -76,6 +78,12 @@ CATALOG: list[CatalogItem] = [  # order matters: more specific patterns first
                 _lat(r"gear\s*oil") + r"|गियर\s*(?:ऑयल|ओयल|ऑइल)|ગિયર\s*(?:ઓઈલ|ઓઇલ)", "part"),
     CatalogItem("oil_filter", {"en": "Oil filter", "hi": "ऑयल फिल्टर", "gu": "ઓઈલ ફિલ્ટર"},
                 _lat(r"oil\s*filters?") + r"|(?:ऑयल|ओयल|ऑइल)\s*फिल्टर|(?:ઓઈલ|ઓઇલ)\s*ફિલ્ટર", "part"),
+    CatalogItem("brake_adjustment", {"en": "Brake adjustment", "hi": "ब्रेक एडजस्टमेंट", "gu": "બ્રેક એડજસ્ટમેન્ટ"},
+                _lat(r"(?:brake|break)\s*(?:adjust(?:ment|ing)?|setting)") + r"|ब्रेक\s*(?:एडजस्ट|सेटिंग)\w*|બ્રેક\s*(?:એડજસ્ટ|સેટિંગ)\w*", "labour", None, "brake"),
+    CatalogItem("puncture_repair", {"en": "Puncture repair", "hi": "पंचर रिपेयर", "gu": "પંચર રિપેર"},
+                _lat(r"puncture\s*(?:repair|fix|jod\w*|lagan\w*)") + r"|पंचर\s*(?:रिपेयर|जोड़\w*|लगा\w*)|પંચર\s*(?:રિપેર|જોડ\w*)", "labour"),
+    CatalogItem("washing", {"en": "Washing", "hi": "वॉशिंग", "gu": "વૉશિંગ"},
+                _lat(r"(?:water\s*|car\s*|bike\s*)?wash(?:ing)?") + r"|वॉशिंग|वाशिंग|धुलाई|વૉશિંગ|વોશિંગ|ધોવા", "labour"),
     CatalogItem("clutch_plate", {"en": "Clutch plate", "hi": "क्लच प्लेट", "gu": "ક્લચ પ્લેટ"},
                 _lat(r"clutch\s*plates?") + r"|क्लच\s*प्लेट|ક્લચ\s*પ્લેટ", "part", None, "clutch"),
     CatalogItem("clutch_cable", {"en": "Clutch cable", "hi": "क्लच केबल", "gu": "ક્લચ કેબલ"},
@@ -129,28 +137,10 @@ CATALOG: list[CatalogItem] = [  # order matters: more specific patterns first
 ]
 CATALOG_BY_KEY = {c.key: c for c in CATALOG}
 
-# canonical model name -> aliases (lower-case Latin, or script substrings)
-VEHICLE_MODELS: dict[str, list[str]] = {
-    "Activa": ["activa", "active", "एक्टिवा", "एक्टीवा", "એક્ટિવા"],
-    "Splendor": ["splendor", "splender", "स्प्लेंडर", "स्पलेंडर", "સ્પ્લેન્ડર"],
-    "HF Deluxe": ["hf deluxe", "hf dlx", "एचएफ डीलक्स", "એચએફ ડીલક્સ"],
-    "Passion": ["passion", "पैशन", "પેશન"],
-    "Pulsar": ["pulsar", "पल्सर", "પલ્સર"],
-    "Apache": ["apache", "अपाचे", "અપાચે"],
-    "Jupiter": ["jupiter", "ज्यूपिटर", "જ્યુપિટર"],
-    "Access": ["access 125", "suzuki access", "access", "एक्सेस", "એક્સેસ"],
-    "Classic": ["classic 350", "classic", "क्लासिक", "ક્લાસિક"],
-    "Shine": ["shine", "शाइन", "શાઇન"],
-    "Unicorn": ["unicorn", "यूनिकॉर्न", "યુનિકોર્ન"],
-    "Dio": ["dio", "डियो", "ડીઓ"],
-    "Bullet": ["bullet", "बुलेट", "બુલેટ"],
-    "Platina": ["platina", "प्लैटिना", "પ્લેટિના"],
-    "CT 100": ["ct 100", "ct100", "सीटी 100"],
-    "Fascino": ["fascino", "फैसिनो"],
-    "Maestro": ["maestro", "मेस्ट्रो"],
-    "Glamour": ["glamour", "ग्लैमर"],
-    "Hunter": ["hunter 350", "hunter", "हंटर"],
-}
+# canonical model name -> aliases (lower-case Latin, or script substrings). Derived from the editable vocabulary file
+# (app/data/workshop_vocabulary.json) so adding a model never needs a code change.
+VEHICLE_MODELS: dict[str, list[str]] = {v.model: list(v.aliases) for v in VOCAB.vehicles}
+BRAND_OF: dict[str, str] = {v.model: v.brand for v in VOCAB.vehicles}
 
 PLACEMENT_WORDS = {
     "front": r"aage|aagal|aagey|aagla|aagal\s*ka|front|आगे|आगल|આગળ|આગળનું",

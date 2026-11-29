@@ -7,12 +7,12 @@
 
 | Metric | Result |
 |---|---|
-| Utterances | 35 |
-| Registration exact match (incl. correctly leaving it unknown) | 35/35 (100%) |
-| Vehicle model match (incl. correctly leaving it unknown) | 35/35 (100%) |
-| Repair-item set match | 34/35 (97%) |
-| Job-draft outcome correct (confirmable with correct data when expected; not confirmable otherwise) | 34/35 (97%) |
-| Extraction time per utterance (CPU, text only) | 0.47 ms average |
+| Utterances | 44 |
+| Registration exact match (incl. correctly leaving it unknown) | 44/44 (100%) |
+| Vehicle model match (incl. correctly leaving it unknown) | 44/44 (100%) |
+| Repair-item set match | 43/44 (98%) |
+| Job-draft outcome correct (confirmable with correct data when expected; not confirmable otherwise) | 43/44 (98%) |
+| Extraction time per utterance (CPU, text only) | 0.75 ms average |
 | Word error rate | n/a (no reference audio) |
 | Transcription latency | n/a (no audio engine run) |
 
@@ -21,14 +21,15 @@
 | Group | Fully correct |
 |---|---|
 | english | 6/6 |
-| hinglish | 5/5 |
-| hindi | 4/4 |
-| gujarati | 5/5 |
+| hinglish | 6/6 |
+| hindi | 5/5 |
+| gujarati | 6/6 |
 | gujarati-english | 2/2 |
 | hindi-english | 2/2 |
 | registration | 6/6 |
 | noisy-simulated | 1/2 |
-| vocabulary | 3/3 |
+| vocabulary | 7/7 |
+| plates | 2/2 |
 
 ## Misses (kept visible on purpose)
 

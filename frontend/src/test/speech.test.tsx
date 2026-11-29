@@ -47,7 +47,7 @@ const serverInfo = (available: boolean): ProvidersResponse => ({
     { id: 'browser', label: 'Browser speech (Web Speech API)', kind: 'browser', available: true, reason: 'Runs in Chrome/Edge', runs_on: 'Browser vendor', supports_auto_detect: false, supports_code_switching: 'unknown', server_side: false, languages_claimed: [], tested_languages: [] },
     { id: 'local-whisper', label: 'Local Whisper (faster-whisper)', kind: 'local', available, reason: available ? 'Configured' : 'Not configured', runs_on: 'This server', supports_auto_detect: true, supports_code_switching: 'engine-dependent', server_side: true, languages_claimed: [], tested_languages: [] },
   ],
-  server_transcription_available: available, languages: [], max_upload_bytes: 10485760, note: 'Listed languages are not a guarantee.',
+  server_transcription_available: available, default_provider: 'local-whisper', languages: [], max_upload_bytes: 10485760, note: 'Listed languages are not a guarantee.',
 })
 
 const draft: DraftJob = {
@@ -113,6 +113,11 @@ describe('provider resolution', () => {
     expect(r.languageNote).toMatch(/needs a server speech engine/i)
   })
   it('uses the server for Auto language when an engine exists', () => expect(resolveProvider('auto', 'auto', server).active).toBe('server'))
+  it('prefers the usable server engine for every language, but never overrides an explicit Browser choice', () => {
+    expect(resolveProvider('auto', 'gu-IN', server).active).toBe('server')
+    expect(resolveProvider('auto', 'hi-IN', server).active).toBe('server')
+    expect(resolveProvider('browser', 'hi-IN', server).active).toBe('browser')
+  })
   it('falls back to the server when the browser has no recognizer', () => {
     mocks.supported.mockReturnValue(false)
     expect(resolveProvider('auto', 'gu-IN', server).active).toBe('server')
@@ -144,7 +149,7 @@ describe('server recording journey', () => {
     handlers.onFinal('Activa GJ 05 AB 1234 brake pad', { provider: 'local-whisper', detectedLanguage: 'hi', durationMs: 1800, warnings: [], corrections: [] })
     expect(await screen.findByText(/“Activa GJ 05 AB 1234 brake pad”/)).toBeInTheDocument()
     expect(screen.getByText('Local Whisper (server)')).toBeInTheDocument()
-    expect(screen.getByText(/Detected: Hindi/)).toBeInTheDocument()
+    expect(screen.getByTestId('language-line')).toHaveTextContent(/engine reported Hindi \/ Hinglish \(hi\)/)
     expect(screen.getByText(/Accuracy score: not provided/)).toBeInTheDocument() // never fabricated
     expect(await screen.findByText('Job preview')).toBeInTheDocument()
     expect(screen.getByText('GJ 05 AB 1234')).toBeInTheDocument()

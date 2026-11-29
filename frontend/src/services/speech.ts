@@ -2,7 +2,7 @@
  * Browser speech layer. Everything here runs on the device (Web Speech API); nothing is simulated.
  * The `SpeechInput`/`SpeechOutput` shapes are the seam where a server-side provider could be added later.
  */
-import type { Language, LocalizedText, VoiceErrorKind } from '../types'
+import type { Language, VoiceErrorKind } from '../types'
 
 // Minimal typings for the (still vendor-prefixed) Web Speech recognition API.
 interface RecognitionResult { isFinal: boolean; 0: { transcript: string } }
@@ -59,6 +59,16 @@ export interface FinalMeta {
   provider: 'browser' | string
   detectedLanguage?: string | null
   durationMs?: number
+  model?: string | null
+  mode?: string | null
+  /** The language_code the server actually sent to the engine ('unknown' = auto-detect). */
+  languageSent?: string | null
+  engineRequestId?: string | null
+  recording?: import('../types').RecordingInfo
+  /** 'verified' = the server received and forwarded byte-identical audio (SHA-256); 'unchecked' = could not be verified. */
+  integrity?: 'verified' | 'unchecked'
+  /** Language-ID probability reported by the engine (not word accuracy). */
+  languageProbability?: number | null
   warnings?: string[]
   corrections?: import('../types').Correction[]
   audio?: Blob
@@ -147,53 +157,4 @@ export function listen(lang: Language, h: ListenHandlers): Listener {
   }
 }
 
-// ----------------------------------------------------------------------------- speaking
-
-const voiceCache: { list: SpeechSynthesisVoice[] } = { list: [] }
-function voices(): SpeechSynthesisVoice[] {
-  if (!synthesisSupported()) return []
-  const v = window.speechSynthesis.getVoices()
-  if (v.length) voiceCache.list = v
-  return voiceCache.list
-}
-
-export const voiceFor = (lang: Language) =>
-  voices().find((v) => v.lang.replace('_', '-').toLowerCase() === lang.toLowerCase()) ??
-  voices().find((v) => v.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()))
-
-export function cancelSpeech() {
-  if (synthesisSupported()) window.speechSynthesis.cancel()
-}
-
-export interface SpeakResult { spoken: boolean; usedLang: Language; fellBack: boolean }
-
-/** Speak in the chosen language; if the device has no voice for it, read the English text instead (and say so). */
-export function speak(text: LocalizedText, lang: Language): Promise<SpeakResult> {
-  if (!synthesisSupported()) return Promise.resolve({ spoken: false, usedLang: lang, fellBack: false })
-  const short = languageInfo(lang).short
-  let useLang: Language = short === 'en' ? 'en-IN' : lang // languages without translations are read in English
-  let voice = voiceFor(useLang)
-  if (!voice && useLang !== 'en-IN') {
-    useLang = 'en-IN'
-    voice = voiceFor('en-IN')
-  }
-  const body = useLang === lang && short !== 'en' ? text[short] : text.en
-  return new Promise((resolve) => {
-    const synth = window.speechSynthesis
-    synth.cancel()
-    const u = new SpeechSynthesisUtterance(body)
-    u.lang = useLang
-    if (voice) u.voice = voice
-    u.rate = 0.95
-    let settled = false
-    const finish = () => {
-      if (settled) return
-      settled = true
-      resolve({ spoken: true, usedLang: useLang, fellBack: short !== 'en' && useLang !== lang })
-    }
-    u.onend = finish
-    u.onerror = finish
-    window.setTimeout(finish, 1500 + body.length * 90) // some browsers never fire onend
-    synth.speak(u)
-  })
-}
+// Speaking (text-to-speech) lives in services/tts.ts.
