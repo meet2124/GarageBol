@@ -1,0 +1,76 @@
+[
+  {
+    "file": "hindi/activa_brake_01.wav",
+    "category": "hindi",
+    "speaker": "A",
+    "noise": "quiet",
+    "expected_transcript": "<what was actually said, typed by you>",
+    "expected_language": "hi-IN",
+    "expected_plate": "GJ05AB1234",
+    "expected_items": [
+      "brake_pad:front",
+      "oil_change"
+    ]
+  },
+  {
+    "file": "gujarati/chain_02.wav",
+    "category": "gujarati",
+    "speaker": "B",
+    "noise": "workshop-fan",
+    "expected_transcript": "<what was actually said, typed by you>",
+    "expected_language": "gu-IN",
+    "expected_plate": "GJ01CD5678",
+    "expected_items": [
+      "chain"
+    ]
+  },
+  {
+    "file": "hinglish/jupiter_puncture_03.webm",
+    "category": "hinglish",
+    "speaker": "A",
+    "noise": "street",
+    "expected_language": "hi-IN",
+    "expected_plate": "GJ23AB1023",
+    "expected_items": [
+      "puncture_repair"
+    ]
+  },
+  {
+    "file": "mixed/gu_en_service_04.webm",
+    "category": "mixed",
+    "speaker": "C",
+    "noise": "quiet",
+    "expected_language": "gu-IN",
+    "expected_items": [
+      "general_service",
+      "oil_change"
+    ]
+  },
+  {
+    "file": "registration/plate_digits_05.webm",
+    "category": "registration",
+    "speaker": "B",
+    "noise": "quiet",
+    "expected_plate": "GJ23AB1023"
+  },
+  {
+    "file": "repair/brake_adjust_washing_06.webm",
+    "category": "repair",
+    "speaker": "A",
+    "noise": "workshop-fan",
+    "expected_items": [
+      "brake_adjustment",
+      "washing"
+    ]
+  },
+  {
+    "file": "noise/engine_running_07.webm",
+    "category": "noise",
+    "speaker": "C",
+    "noise": "engine-running",
+    "expected_plate": "GJ05AB1234",
+    "expected_items": [
+      "spark_plug"
+    ]
+  }
+]

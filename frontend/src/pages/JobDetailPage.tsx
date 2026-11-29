@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { CheckCircle2, FileText, History, PlayCircle, Save } from 'lucide-react'
 import { RepairItemsEditor, type Row } from '../components/jobs/RepairItemsEditor'
-import { Button, Card, Notice, PageHeader, Spinner, StatusBadge } from '../components/layout/ui'
+import { Button, Card, Notice, PageHeader, SectionLabel, Spinner, StatusBadge } from '../components/layout/ui'
 import { api } from '../services/api'
 import type { Job, PriceItem } from '../types'
 import { formatDateTime, formatRegistration } from '../utils/format'
@@ -28,7 +28,7 @@ export default function JobDetailPage() {
   }, [id])
   useEffect(load, [load])
 
-  if (error && !job) return <Notice action={<Button variant="secondary" className="min-h-10" onClick={load}>Retry</Button>}>{error}</Notice>
+  if (error && !job) return <Notice action={<Button variant="secondary" size="sm" onClick={load}>Retry</Button>}>{error}</Notice>
   if (!job) return <Spinner />
 
   const locked = job.status === 'completed'
@@ -47,6 +47,7 @@ export default function JobDetailPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <PageHeader
+        crumbs={[{ label: 'All jobs', to: '/jobs' }, { label: job.job_number }]}
         title={formatRegistration(job.vehicle_number)}
         subtitle={`${job.vehicle_model ?? 'Model not recorded'} · ${job.job_number} · ${formatDateTime(job.created_at)}`}
         action={<StatusBadge status={job.status} />}
@@ -56,16 +57,34 @@ export default function JobDetailPage() {
       {flash && <div className="mb-3"><Notice tone="ok" onDismiss={() => setFlash(null)}>{flash}</Notice></div>}
 
       <div className="mb-4 flex flex-wrap gap-2">
-        <Link to={`/vehicles/${job.vehicle_number}`} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-white px-4 text-sm font-semibold"><History size={16} /> Service history</Link>
-        <Link to={`/jobs/${job.id}/bill`} className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-line bg-white px-4 text-sm font-semibold"><FileText size={16} /> Estimate &amp; invoice</Link>
+        <Link to={`/vehicles/${job.vehicle_number}`} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line bg-panel px-4 text-sm font-medium hover:bg-panel-2"><History size={16} /> Service history</Link>
+        <Link to={`/jobs/${job.id}/bill`} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line bg-panel px-4 text-sm font-medium hover:bg-panel-2"><FileText size={16} /> Estimate &amp; invoice</Link>
       </div>
 
-      {job.transcript && job.transcript !== '(demo data)' && (
-        <Card className="mb-4"><p className="text-xs font-bold uppercase tracking-wide text-ink-soft">Original words</p><p className="mt-1 italic">“{job.transcript}”</p></Card>
-      )}
+      <div className="mb-4 grid gap-4 md:grid-cols-2">
+        <Card>
+          <SectionLabel>Vehicle</SectionLabel>
+          <dl className="grid grid-cols-2 gap-3 text-sm">
+            <div><dt className="text-xs text-ink-soft">Registration</dt><dd className="plate text-base font-semibold">{formatRegistration(job.vehicle_number)}</dd></div>
+            <div><dt className="text-xs text-ink-soft">Model</dt><dd className="text-base font-semibold">{job.vehicle_model ?? 'Not recorded'}</dd></div>
+          </dl>
+          <p className="mt-3 text-xs text-ink-soft">Customer name and phone are not collected by GarageBol.</p>
+          {job.transcript && job.transcript !== '(demo data)' && (
+            <div className="mt-3 border-t border-line pt-3"><p className="text-xs font-semibold uppercase tracking-wider text-ink-soft">Original words</p><p className="mt-1 text-sm italic">“{job.transcript}”</p></div>
+          )}
+        </Card>
+        <Card>
+          <SectionLabel>Timeline</SectionLabel>
+          <ol className="relative space-y-3 border-l border-line pl-4 text-sm">
+            <li><span className="absolute -left-[5px] mt-1.5 h-2 w-2 rounded-full bg-brand" /><b className="font-medium">Confirmed</b><br /><span className="text-xs text-ink-soft">{formatDateTime(job.created_at)}</span></li>
+            {job.status === 'in_progress' && <li><span className="absolute -left-[5px] mt-1.5 h-2 w-2 rounded-full bg-wait" /><b className="font-medium">Work in progress</b><br /><span className="text-xs text-ink-soft">Updated {formatDateTime(job.updated_at)}</span></li>}
+            {job.completed_at && <li><span className="absolute -left-[5px] mt-1.5 h-2 w-2 rounded-full bg-ok" /><b className="font-medium">Completed</b><br /><span className="text-xs text-ink-soft">{formatDateTime(job.completed_at)}</span></li>}
+          </ol>
+        </Card>
+      </div>
 
       <Card className="mb-4">
-        <h2 className="mb-3 text-lg font-bold">Repairs &amp; parts</h2>
+        <h2 className="mb-3 text-base font-semibold">Repairs &amp; parts</h2>
         <RepairItemsEditor rows={rows} onChange={(r) => { setRows(r); setDirty(true) }} priceList={prices} readOnly={locked} />
         <label className="mt-4 block text-sm font-semibold">Notes
           <textarea value={notes} disabled={locked} onChange={(e) => { setNotes(e.target.value); setDirty(true) }} rows={2} className="mt-1 w-full rounded-xl border border-line p-3 font-normal disabled:bg-surface" />

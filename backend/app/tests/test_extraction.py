@@ -48,7 +48,9 @@ def test_gujarati_and_hindi_complaints():
 
 def test_readback_matches_spec_wording():
     d, _ = ex.build_draft("Activa GJ 05 AB 1234 brake problem and oil change")
-    assert ex.readback(d).en == "Activa, number GJ zero-five AB one-two-three-four. Brake problem and Oil change. Is this correct?"
+    assert ex.readback(d).en == (
+        "Your Activa number is GJ zero-five AB one-two-three-four. You reported brake problem. You requested oil change. Is everything correct?"
+    )
 
 
 @pytest.mark.parametrize("reply,intent", [

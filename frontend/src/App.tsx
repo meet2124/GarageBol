@@ -7,6 +7,7 @@ import DashboardPage from './pages/DashboardPage'
 import JobDetailPage from './pages/JobDetailPage'
 import JobsPage from './pages/JobsPage'
 import SettingsPage from './pages/SettingsPage'
+import VocabularyPage from './pages/VocabularyPage'
 import VehicleHistoryPage from './pages/VehicleHistoryPage'
 import VoicePage from './pages/VoicePage'
 
@@ -22,6 +23,7 @@ export default function App() {
             <Route path="jobs/:id" element={<JobDetailPage />} />
             <Route path="jobs/:id/bill" element={<BillPage />} />
             <Route path="vehicles/:registration" element={<VehicleHistoryPage />} />
+            <Route path="vocabulary" element={<VocabularyPage />} />
             <Route path="settings" element={<SettingsPage />} />
             <Route path="*" element={<EmptyState icon={<span className="text-4xl">?</span>} title="Page not found">Use the menu to go back.</EmptyState>} />
           </Route>

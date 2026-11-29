@@ -2,7 +2,7 @@
  * Browser speech layer. Everything here runs on the device (Web Speech API); nothing is simulated.
  * The `SpeechInput`/`SpeechOutput` shapes are the seam where a server-side provider could be added later.
  */
-import type { Language, LocalizedText, VoiceErrorKind } from '../types'
+import type { Language, VoiceErrorKind } from '../types'
 
 // Minimal typings for the (still vendor-prefixed) Web Speech recognition API.
 interface RecognitionResult { isFinal: boolean; 0: { transcript: string } }
@@ -31,11 +31,48 @@ function ctor(): RecognitionCtor | undefined {
 export const recognitionSupported = () => typeof window !== 'undefined' && !!ctor()
 export const synthesisSupported = () => typeof window !== 'undefined' && 'speechSynthesis' in window
 
-export const LANGUAGES: { code: Language; label: string; native: string; short: 'en' | 'hi' | 'gu' }[] = [
-  { code: 'gu-IN', label: 'Gujarati', native: 'ગુજરાતી', short: 'gu' },
-  { code: 'hi-IN', label: 'Hindi / Hinglish', native: 'हिन्दी', short: 'hi' },
-  { code: 'en-IN', label: 'Indian English', native: 'English', short: 'en' },
+export interface LanguageInfo {
+  code: Language
+  label: string
+  native: string
+  /** Which of GarageBol's built-in read-back translations to show/speak. Other languages read back in English. */
+  short: 'en' | 'hi' | 'gu'
+  /** Honest status shown in the UI. Nothing here is "tested" until real-microphone results exist in docs/SPEECH_EVAL.md. */
+  note: string
+}
+export const LANGUAGES: LanguageInfo[] = [
+  { code: 'gu-IN', label: 'Gujarati', native: 'ગુજરાતી', short: 'gu', note: 'Read-back in Gujarati' },
+  { code: 'hi-IN', label: 'Hindi / Hinglish', native: 'हिन्दी', short: 'hi', note: 'Read-back in Hindi' },
+  { code: 'en-IN', label: 'English (India)', native: 'English', short: 'en', note: 'Read-back in English' },
+  { code: 'mr-IN', label: 'Marathi', native: 'मराठी', short: 'en', note: 'Recognition only; read-back in English' },
+  { code: 'bn-IN', label: 'Bengali', native: 'বাংলা', short: 'en', note: 'Recognition only; read-back in English' },
+  { code: 'ta-IN', label: 'Tamil', native: 'தமிழ்', short: 'en', note: 'Recognition only; read-back in English' },
+  { code: 'te-IN', label: 'Telugu', native: 'తెలుగు', short: 'en', note: 'Recognition only; read-back in English' },
+  { code: 'kn-IN', label: 'Kannada', native: 'ಕನ್ನಡ', short: 'en', note: 'Recognition only; read-back in English' },
+  { code: 'ml-IN', label: 'Malayalam', native: 'മലയാളം', short: 'en', note: 'Recognition only; read-back in English' },
+  { code: 'pa-IN', label: 'Punjabi', native: 'ਪੰਜਾਬੀ', short: 'en', note: 'Recognition only; read-back in English' },
 ]
+export const languageInfo = (code: Language): LanguageInfo => LANGUAGES.find((l) => l.code === code) ?? LANGUAGES[2]
+
+/** Extra details a recognition provider can attach to the final transcript. */
+export interface FinalMeta {
+  provider: 'browser' | string
+  detectedLanguage?: string | null
+  durationMs?: number
+  model?: string | null
+  mode?: string | null
+  /** The language_code the server actually sent to the engine ('unknown' = auto-detect). */
+  languageSent?: string | null
+  engineRequestId?: string | null
+  recording?: import('../types').RecordingInfo
+  /** 'verified' = the server received and forwarded byte-identical audio (SHA-256); 'unchecked' = could not be verified. */
+  integrity?: 'verified' | 'unchecked'
+  /** Language-ID probability reported by the engine (not word accuracy). */
+  languageProbability?: number | null
+  warnings?: string[]
+  corrections?: import('../types').Correction[]
+  audio?: Blob
+}
 
 export const errorFromRecognition = (code: string): { kind: VoiceErrorKind; message: string } => {
   switch (code) {
@@ -63,7 +100,9 @@ export interface Listener {
 export interface ListenHandlers {
   onActive: () => void // fires only when the browser confirms audio capture started
   onInterim: (text: string) => void
-  onFinal: (text: string) => void
+  onFinal: (text: string, meta?: FinalMeta) => void
+  onProgress?: (elapsedMs: number, level: number) => void // server recording only
+  onUploading?: () => void // server recording only: audio captured, upload/transcription started
   onError: (kind: VoiceErrorKind, message: string) => void
 }
 
@@ -103,7 +142,7 @@ export function listen(lang: Language, h: ListenHandlers): Listener {
     if (cancelled || errored || done) return
     done = true
     const text = finalText.trim()
-    if (text) h.onFinal(text)
+    if (text) h.onFinal(text, { provider: 'browser' })
     else h.onError('no-speech', errorFromRecognition('no-speech').message)
   }
   try {
@@ -118,53 +157,4 @@ export function listen(lang: Language, h: ListenHandlers): Listener {
   }
 }
 
-// ----------------------------------------------------------------------------- speaking
-
-const voiceCache: { list: SpeechSynthesisVoice[] } = { list: [] }
-function voices(): SpeechSynthesisVoice[] {
-  if (!synthesisSupported()) return []
-  const v = window.speechSynthesis.getVoices()
-  if (v.length) voiceCache.list = v
-  return voiceCache.list
-}
-
-export const voiceFor = (lang: Language) =>
-  voices().find((v) => v.lang.replace('_', '-').toLowerCase() === lang.toLowerCase()) ??
-  voices().find((v) => v.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()))
-
-export function cancelSpeech() {
-  if (synthesisSupported()) window.speechSynthesis.cancel()
-}
-
-export interface SpeakResult { spoken: boolean; usedLang: Language; fellBack: boolean }
-
-/** Speak in the chosen language; if the device has no voice for it, read the English text instead (and say so). */
-export function speak(text: LocalizedText, lang: Language): Promise<SpeakResult> {
-  if (!synthesisSupported()) return Promise.resolve({ spoken: false, usedLang: lang, fellBack: false })
-  const short = LANGUAGES.find((l) => l.code === lang)!.short
-  let useLang: Language = lang
-  let voice = voiceFor(lang)
-  if (!voice && lang !== 'en-IN') {
-    useLang = 'en-IN'
-    voice = voiceFor('en-IN')
-  }
-  const body = useLang === lang ? text[short] : text.en
-  return new Promise((resolve) => {
-    const synth = window.speechSynthesis
-    synth.cancel()
-    const u = new SpeechSynthesisUtterance(body)
-    u.lang = useLang
-    if (voice) u.voice = voice
-    u.rate = 0.95
-    let settled = false
-    const finish = () => {
-      if (settled) return
-      settled = true
-      resolve({ spoken: true, usedLang: useLang, fellBack: useLang !== lang })
-    }
-    u.onend = finish
-    u.onerror = finish
-    window.setTimeout(finish, 1500 + body.length * 90) // some browsers never fire onend
-    synth.speak(u)
-  })
-}
+// Speaking (text-to-speech) lives in services/tts.ts.

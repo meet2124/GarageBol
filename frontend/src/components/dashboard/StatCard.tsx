@@ -4,15 +4,19 @@ const TONES = {
   blue: 'bg-brand-soft text-brand',
   amber: 'bg-wait-soft text-wait',
   green: 'bg-ok-soft text-ok',
-  slate: 'bg-slate-100 text-ink',
+  slate: 'bg-panel-2 text-ink-soft',
 }
 
-export function StatCard({ label, value, icon, tone }: { label: string; value: number; icon: ReactNode; tone: keyof typeof TONES }) {
+/** One headline number. `hint` is a short, factual line under it (never a made-up trend). */
+export function StatCard({ label, value, icon, tone, hint }: { label: string; value: ReactNode; icon: ReactNode; tone: keyof typeof TONES; hint?: string }) {
   return (
-    <div className="rounded-2xl border border-line bg-white p-4 shadow-sm">
-      <div className={`mb-2 inline-grid h-10 w-10 place-items-center rounded-xl ${TONES[tone]}`}>{icon}</div>
-      <div className="text-3xl font-extrabold">{value}</div>
-      <div className="text-sm font-semibold text-ink-soft">{label}</div>
+    <div className="flex items-center gap-3.5 rounded-2xl border border-line bg-panel p-4 shadow-card sm:p-5">
+      <span aria-hidden className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${TONES[tone]}`}>{icon}</span>
+      <div className="min-w-0">
+        <span className="t-label block text-ink-soft">{label}</span>
+        <span className="mt-0.5 block text-[1.75rem] font-bold leading-8 tabular-nums">{value}</span>
+        {hint && <span className="t-small block truncate text-ink-soft">{hint}</span>}
+      </div>
     </div>
   )
 }

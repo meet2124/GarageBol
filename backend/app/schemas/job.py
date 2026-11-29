@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, field_valida
 UTCDatetime = Annotated[
     dt.datetime, PlainSerializer(lambda d: d.isoformat() + ("Z" if d.tzinfo is None else ""), return_type=str)
 ]
-Language = Literal["gu-IN", "hi-IN", "en-IN"]
+Language = Literal["gu-IN", "hi-IN", "en-IN", "mr-IN", "bn-IN", "ta-IN", "te-IN", "kn-IN", "ml-IN", "pa-IN"]
 Placement = Literal["front", "rear"]
 ItemKind = Literal["issue", "part", "labour"]
 JobStatus = Literal["confirmed", "in_progress", "completed"]
@@ -68,7 +68,7 @@ class InterpretRequest(BaseModel):
 
 
 class InterpretResponse(BaseModel):
-    intent: Literal["draft", "confirm", "reject", "update", "unclear", "history"]
+    intent: Literal["draft", "confirm", "reject", "update", "unclear", "history", "conflict"]
     draft: DraftJob | None = None
     issues: list[Issue] = []
     can_confirm: bool = False
@@ -203,3 +203,6 @@ class Stats(BaseModel):
     in_progress: int
     completed: int
     today: int
+    revenue: int | None = None  # whole rupees; only from completed, non-demo, fully priced jobs at the garage's OWN prices
+    revenue_jobs: int = 0
+    revenue_note: str | None = None  # why there is no revenue figure

@@ -5,7 +5,7 @@ function Lines({ title, lines }: { title: string; lines: EstimateLine[] }) {
   if (!lines.length) return null
   return (
     <table className="mb-4 w-full text-sm">
-      <caption className="mb-1 text-left text-xs font-bold uppercase tracking-wide text-ink-soft">{title}</caption>
+      <caption className="mb-1 text-left text-xs font-semibold uppercase tracking-wider text-ink-soft">{title}</caption>
       <thead className="text-left text-xs text-ink-soft"><tr><th className="py-1">Item</th><th className="py-1 text-right">Qty</th><th className="py-1 text-right">Rate</th><th className="py-1 text-right">Amount</th></tr></thead>
       <tbody>
         {lines.map((l, i) => (
@@ -31,7 +31,7 @@ export function EstimateView({ est }: { est: Estimate }) {
       <dl className="space-y-1 rounded-xl bg-surface p-3 text-sm">
         <div className="flex justify-between"><dt>Parts</dt><dd>{rupees(est.parts_total)}</dd></div>
         <div className="flex justify-between"><dt>Labour</dt><dd>{rupees(est.labour_total)}</dd></div>
-        <div className="flex justify-between border-t border-line pt-1 text-lg font-extrabold"><dt>Subtotal</dt><dd>{rupees(est.subtotal)}</dd></div>
+        <div className="flex justify-between border-t border-line pt-1 text-lg font-semibold"><dt>Subtotal</dt><dd>{rupees(est.subtotal)}</dd></div>
       </dl>
     </div>
   )

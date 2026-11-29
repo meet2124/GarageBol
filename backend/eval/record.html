@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GarageBol eval recorder</title>
+  <style>
+    body { font: 16px system-ui, sans-serif; max-width: 40rem; margin: 1.5rem auto; padding: 0 1rem; line-height: 1.45 }
+    button, input { font: inherit; padding: .5rem .8rem } pre { background: #eee; padding: .7rem; overflow: auto; font-size: 13px }
+    .row { display: flex; gap: .5rem; flex-wrap: wrap; margin: .6rem 0 }
+  </style>
+</head>
+<body>
+  <h1>Evaluation recorder</h1>
+  <p>Records with the <b>same capture settings and MIME preference as the GarageBol app</b> (echo cancellation + noise
+  suppression on, WebM/Opus first), so the files you collect are what the app would really send to Sarvam. Nothing is uploaded
+  anywhere; the file is downloaded to your machine. Put it in <code>backend/eval/audio/</code> (git-ignored) and list it in <code>manifest.json</code>.</p>
+  <p>Serve from localhost (the microphone needs it): <code>cd backend/eval &amp;&amp; python -m http.server 8765</code>, then open
+  <code>http://localhost:8765/record.html</code>. Keep clips under 28 seconds.</p>
+  <div class="row">
+    <input id="name" placeholder="file name, e.g. gu_plate_03" value="clip_01" />
+    <button id="rec">Record</button> <button id="stop" disabled>Stop</button>
+  </div>
+  <pre id="out">idle</pre>
+  <a id="dl" hidden>Download</a>
+  <script>
+    // Same preference order and constraints as frontend/src/services/recorder.ts
+    const TYPES = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4']
+    const out = document.getElementById('out'), rec = document.getElementById('rec'), stop = document.getElementById('stop'), dl = document.getElementById('dl')
+    let recorder, stream, chunks, t0, settings
+    const hex = async (blob) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()))].map((b) => b.toString(16).padStart(2, '0')).join('')
+    rec.onclick = async () => {
+      dl.hidden = true
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
+      settings = stream.getAudioTracks()[0].getSettings()
+      const mime = TYPES.find((t) => MediaRecorder.isTypeSupported(t))
+      recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined)
+      chunks = []
+      recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data)
+      recorder.onstop = async () => {
+        stream.getTracks().forEach((t) => t.stop())
+        const ms = Date.now() - t0
+        const blob = new Blob(chunks, { type: recorder.mimeType || mime || 'audio/webm' })
+        const ext = blob.type.includes('mp4') ? 'm4a' : blob.type.includes('ogg') ? 'ogg' : 'webm'
+        const name = (document.getElementById('name').value || 'clip') + '.' + ext
+        dl.href = URL.createObjectURL(blob); dl.download = name; dl.textContent = 'Download ' + name; dl.hidden = false
+        out.textContent = [
+          'file:      ' + name, 'mime type: ' + blob.type, 'bytes:     ' + blob.size, 'duration:  ' + (ms / 1000).toFixed(1) + ' s' + (ms > 28000 ? '   <-- over the 28 s recorder limit' : ''),
+          'capture:   ' + (settings.sampleRate || '?') + ' Hz, ' + (settings.channelCount || '?') + ' ch (as reported by the browser; the encoded file\'s rate is not verified)',
+          'sha256:    ' + (await hex(blob)),
+        ].join('\n')
+      }
+      recorder.start(); t0 = Date.now(); rec.disabled = true; stop.disabled = false; out.textContent = 'recording...'
+    }
+    stop.onclick = () => { recorder.stop(); rec.disabled = false; stop.disabled = true }
+  </script>
+</body>
+</html>

@@ -9,7 +9,7 @@ from app.schemas.job import (
     JobUpdate, PreviewRequest, PreviewResponse, PriceItemIn, PriceItemOut, Stats,
 )
 from app.models.job import PriceListItem
-from app.services import job_service, pdf, voice_flow
+from app.services import correction_memory, custom_terms, job_service, pdf, voice_flow
 from app.services.job_service import GARAGE_ID, err
 from app.services.pricing import build_estimate
 
@@ -17,8 +17,8 @@ router = APIRouter(tags=["jobs"])
 
 
 @router.post("/jobs/preview", response_model=PreviewResponse)
-def preview(body: PreviewRequest):
-    return voice_flow.preview(body.transcript, body.draft, body.language)
+def preview(body: PreviewRequest, db: Session = Depends(get_db)):
+    return voice_flow.preview(body.transcript, body.draft, body.language, correction_memory.active(db), custom_terms.active(db))
 
 
 @router.post("/voice/interpret", response_model=InterpretResponse)

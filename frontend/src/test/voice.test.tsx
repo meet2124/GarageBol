@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SettingsProvider } from '../hooks/useSettings'
 import VoicePage from '../pages/VoicePage'
 import { ApiError } from '../services/api'
+import { installFakeTts, type FakeTts } from './fakeTts'
 import type { DraftJob, InterpretResponse, Job } from '../types'
 
 const mocks = vi.hoisted(() => ({
@@ -42,7 +43,9 @@ let handlers: Handlers
 
 const setup = () => render(<MemoryRouter><SettingsProvider><VoicePage /></SettingsProvider></MemoryRouter>)
 
+let fake: FakeTts
 beforeEach(() => {
+  fake = installFakeTts()
   vi.clearAllMocks()
   localStorage.clear()
   localStorage.setItem('garagebol.settings', JSON.stringify({ language: 'hi-IN', speakReplies: true, autoListen: false }))
@@ -66,7 +69,8 @@ describe('voice job journey', () => {
     expect(await screen.findByText(/“Activa GJ 05 AB 1234 brake problem”/)).toBeInTheDocument()
     expect(await screen.findByText('Job preview')).toBeInTheDocument()
     expect(screen.getByText('GJ 05 AB 1234')).toBeInTheDocument()
-    expect(mocks.speak).toHaveBeenCalledWith(say, 'hi-IN') // read-back is spoken
+    expect(fake.spoken).toHaveLength(1) // the read-back is spoken exactly once, in the answer's own language
+    expect(fake.spoken[0]).toMatchObject({ lang: 'hi-IN', text: say.hi })
     expect(mocks.createJob).not.toHaveBeenCalled() // nothing saved without confirmation
   })
 

@@ -8,7 +8,7 @@ def keys(draft):
 def test_full_flow_new_draft_then_confirm(client):
     r = interpret(client, SAMPLE)
     assert r["intent"] == "draft" and r["can_confirm"] is True
-    assert "Is this correct?" in r["speak"]["en"] and "Activa" in r["speak"]["en"]
+    assert "Is everything correct?" in r["speak"]["en"] and "Activa" in r["speak"]["en"]
     c = interpret(client, "Haan, sahi hai.", stage="confirming", draft=r["draft"])
     assert c["intent"] == "confirm" and c["draft"]["confirmed"] is False  # server never flips confirmed itself
 
@@ -39,7 +39,7 @@ def test_correction_changes_only_the_relevant_entry(client):
     assert u["intent"] == "update"
     assert keys(u["draft"]) == [("brake_pad", "rear"), ("oil_change", None)]
     assert u["draft"]["vehicle_number"] == "GJ05AB1234"
-    assert "rear" in u["speak"]["en"] and "Is this correct?" in u["speak"]["en"]
+    assert "rear" in u["speak"]["en"] and "Is everything correct?" in u["speak"]["en"]
 
 
 def test_correction_replaces_generic_brake_problem(client):

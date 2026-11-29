@@ -6,13 +6,13 @@ from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.models.job import Garage, Job, RepairItem, Vehicle, utcnow
+from app.models.job import Garage, Job, PriceListItem, RepairItem, Vehicle, utcnow
 from app.schemas.job import (
     DraftJob, JobCreate, JobOut, JobSummary, JobUpdate, LocalizedText, RepairItemOut, VehicleHistory,
 )
 from app.services import extraction, messages
 from app.services.catalog import CATALOG_BY_KEY
-from app.services.pricing import line_total, price_map
+from app.services.pricing import build_estimate, line_total, price_map
 
 GARAGE_ID = 1
 
@@ -178,10 +178,24 @@ def history_summary(registration: str, jobs: list[Job]) -> LocalizedText:
     return LocalizedText(**out)
 
 
-def counts(db: Session) -> dict[str, int]:
-    out = {}
+def revenue(db: Session) -> tuple[int | None, int, str | None]:
+    """(rupees, jobs, why-not). Real data only: completed, non-demo, fully priced jobs, and only once the garage has replaced the demonstration prices."""
+    if db.scalar(select(PriceListItem.id).where(PriceListItem.is_demo.is_(True)).limit(1)):
+        return None, 0, "Prices are still the demonstration list. Set your own prices in Settings and revenue from completed jobs will appear here."
+    garage = db.get(Garage, GARAGE_ID)
+    total, n = 0, 0
+    for job in db.scalars(select(Job).where(Job.status == "completed", Job.is_demo.is_(False))).all():
+        est = build_estimate(job, garage, False)
+        if est.is_final_invoice:
+            total, n = total + est.subtotal, n + 1
+    return (total, n, None) if n else (None, 0, "No completed, fully priced jobs yet.")
+
+
+def counts(db: Session) -> dict:
+    out: dict = {}
     for s in ("confirmed", "in_progress", "completed"):
         out[s] = len(db.scalars(select(Job.id).where(Job.status == s)).all())
     start = dt.datetime.combine(utcnow().date(), dt.time.min)
     out["today"] = len(db.scalars(select(Job.id).where(Job.created_at >= start)).all())
+    out["revenue"], out["revenue_jobs"], out["revenue_note"] = revenue(db)
     return out
