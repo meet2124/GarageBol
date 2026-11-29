@@ -1,6 +1,6 @@
 import type {
-  DraftJob, Estimate, InterpretResponse, Job, JobSummary, Language, PreviewResponse, PriceItem, Stats,
-  VehicleHistory,
+  Correction, DraftJob, Estimate, InterpretResponse, Job, JobSummary, Language, PreviewResponse, PriceItem, ProvidersResponse, RegistrationParse, Stats,
+  TranscribeResponse, VehicleHistory,
 } from '../types'
 
 export class ApiError extends Error {
@@ -51,7 +51,30 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 const json = (body: unknown) => ({ body: JSON.stringify(body) })
 
 export const api = {
-  health: () => request<{ status: string; speech_provider: string }>('/health'),
+  health: () => request<{ status: string; speech_provider: string; server_speech_providers?: string[] }>('/health'),
+  speechProviders: () => request<ProvidersResponse>('/speech/providers'),
+  corrections: (transcript: string) => request<Correction[]>('/speech/corrections', { method: 'POST', ...json({ transcript }) }),
+  parseRegistration: (text: string) => request<RegistrationParse>('/registration/parse', { method: 'POST', ...json({ text }) }),
+  /** Upload a recording. Multipart, so no JSON content-type header. */
+  transcribe: async (audio: Blob, language: string, provider = 'auto'): Promise<TranscribeResponse> => {
+    const form = new FormData()
+    form.append('audio', audio, `recording.${audio.type.includes('mp4') ? 'm4a' : audio.type.includes('ogg') ? 'ogg' : 'webm'}`)
+    form.append('language', language)
+    form.append('provider', provider)
+    let res: Response
+    try {
+      res = await fetch('/api/speech/transcribe', { method: 'POST', body: form })
+    } catch {
+      throw new ApiError('network', 'The upload did not reach the server. Your recording is kept - retry.')
+    }
+    if (!res.ok) {
+      let body: { detail?: unknown } = {}
+      try { body = await res.json() } catch { /* proxy error page */ }
+      const { code, message } = describe(body.detail)
+      throw new ApiError(res.status >= 502 && !body.detail ? 'network' : 'http', message === 'Request failed' ? `Transcription failed (HTTP ${res.status}).` : message, res.status, code)
+    }
+    return (await res.json()) as TranscribeResponse
+  },
   stats: () => request<Stats>('/stats'),
   garage: () => request<{ name: string }>('/garage'),
   renameGarage: (name: string) => request<{ name: string }>('/garage', { method: 'PATCH', ...json({ name }) }),

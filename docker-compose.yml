@@ -2,10 +2,20 @@
 # No .env file and no API keys are required.
 services:
   backend:
-    build: ./backend
+    build:
+      context: ./backend
+      args:
+        INSTALL_LOCAL_STT: ${INSTALL_LOCAL_STT:-false} # true = add faster-whisper to the image (larger build; see docs/SPEECH_ENGINE.md)
     environment:
       DATABASE_URL: sqlite:////data/garagebol.db
       SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+      # Optional server-side speech engines. All empty by default = browser speech only.
+      SPEECH_PROVIDER: ${SPEECH_PROVIDER:-auto}
+      WHISPER_MODEL: ${WHISPER_MODEL:-}
+      WHISPER_CACHE: /data/whisper
+      SPEECH_CLOUD_API_KEY: ${SPEECH_CLOUD_API_KEY:-}
+      SPEECH_CLOUD_BASE_URL: ${SPEECH_CLOUD_BASE_URL:-https://api.openai.com/v1}
+      SPEECH_CLOUD_MODEL: ${SPEECH_CLOUD_MODEL:-whisper-1}
     volumes:
       - garagebol-data:/data
     ports:

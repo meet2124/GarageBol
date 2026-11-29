@@ -14,7 +14,9 @@ Small garages run on handwritten registers, paper slips and memory. Typing on a 
 | | |
 |---|---|
 | 🎙️ Voice job creation | Listen → transcribe → extract → **read back** → explicit confirmation → save (SQLite) |
-| 🗣️ Gujarati · Hindi/Hinglish · Indian English | Language selector; mixed-language sentences; Devanagari and Gujarati script handled |
+| 🗣️ 10 languages offered | Gujarati, Hindi/Hinglish, English have full extraction + read-back; Marathi, Bengali, Tamil, Telugu, Kannada, Malayalam, Punjabi are recognition-only. **Offered ≠ tested** — see `docs/SPEECH_ENGINE.md` |
+| 🎚️ Two speech paths | Browser speech (default, no setup) or optional server transcription (local Whisper / cloud) with retry-without-re-speaking and Auto language; the UI always shows which is active |
+| 🔢 Plate normalisation | Spoken plates in English, Hindi, Gujarati and Hinglish digits/letters → `GJ 05 AB 1234`; incomplete or invalid plates are shown for editing, never completed |
 | ✅ Reliable confirmation | Only a short, clear "yes" (or the Confirm button) saves. Silence, chatter or contradictions never do |
 | ✏️ Voice correction | *"Aage nahi, peeche ka brake pad"* changes only that entry; everything else is preserved; read back again |
 | 🔎 Service history | *"Is gaadi mein pichhli baar kya repair hua tha?"* → concise spoken answer; searchable job list |
@@ -28,7 +30,7 @@ Safety rules baked into the code: never guess plate characters · never save unc
 Prerequisite: Docker Desktop (or Docker Engine + Compose v2). **No API keys and no `.env` file are needed.**
 
 ```bash
-git clone <this-repo-url> garagebol && cd garagebol
+git clone https://github.com/meet2124/GarageBol.git garagebol && cd garagebol
 docker compose up --build
 ```
 
@@ -51,7 +53,7 @@ Browser (React PWA)                      Docker network
                                                                      volume: garagebol-data (/data)
 ```
 
-Speech recognition and speech synthesis run **in the browser**; the server only receives text. Extraction is **deterministic** (regex + curated catalog) — no LLM and no external service. `services/voice_provider.py` is the seam for plugging in a hosted speech provider later.
+Speech recognition and speech synthesis run **in the browser**; the server only receives text. Extraction is **deterministic** (regex + curated catalog) — no LLM and no external service. Optional server-side transcription lives in `backend/app/speech/` (see `docs/SPEECH_ENGINE.md`, `docs/ARCHITECTURE.md`).
 
 ## Tech stack
 
@@ -71,7 +73,8 @@ backend/app
     voice_flow.py          one spoken turn: new job | reply to read-back | history question
     job_service.py         persistence + business rules (idempotent create, locking)
     pricing.py pdf.py      totals/estimates, PDF rendering
-    voice_provider.py      provider seam (browser-only today)
+    registration.py vocabulary.py   plate parsing breakdown, workshop vocabulary + proposed fixes
+  speech/                  providers (browser/local Whisper/cloud) + upload validation
   tests/                   47 pytest tests
 frontend/src
   hooks/useVoiceJob.ts     the voice journey state machine
@@ -102,6 +105,7 @@ npm test && npm run build
 | `APP_PORT` | `3000` | Host port for the web app |
 | `SEED_DEMO_DATA` | `true` | Load two clearly-labelled demo jobs on first start |
 | `DATABASE_URL` | `sqlite:////data/garagebol.db` (Docker) | SQLite location |
+| `SPEECH_PROVIDER`, `INSTALL_LOCAL_STT`, `WHISPER_MODEL`, `SPEECH_CLOUD_*` | empty | Optional server speech engines (`docs/SPEECH_ENGINE.md`) |
 
 See `.env.example` (placeholders only). Nothing secret is read or stored.
 
@@ -112,6 +116,7 @@ Interactive docs at `/docs`. Main endpoints:
 | Method & path | Purpose |
 |---|---|
 | `GET /api/health` | Liveness + DB check |
+| `GET /api/speech/providers` · `POST /api/speech/transcribe` · `POST /api/speech/corrections` · `POST /api/registration/parse` | Speech engines, upload transcription, proposed vocabulary fixes, plate parsing |
 | `POST /api/jobs/preview` | Transcript → validated draft + issues + read-back text (or re-validate an edited draft) |
 | `POST /api/voice/interpret` | One spoken turn: new job, reply to read-back (confirm/reject/correct/add/remove), or history question |
 | `POST /api/jobs` | Save a job. **Requires `confirmed: true`** and a unique `client_request_id` (duplicates return the original job, `200`) |
@@ -128,7 +133,8 @@ Interactive docs at `/docs`. Main endpoints:
 - GarageBol does **not** claim perfect multilingual understanding. Accuracy depends on device, accent and noise. Plates are the hardest part — which is why they are validated against real RTO state codes, never "fixed", and always read back.
 - Gujarati text-to-speech voices are often missing on desktop. If so, replies are shown in Gujarati on screen and *spoken in English*, and the UI says so.
 - Understood by the extractor: a curated set of common two-wheeler models and ~11 repair types (brake, brake pad, oil, spark plug, air filter, chain, tyre/puncture, battery, clutch, headlight, service) in English/Hinglish/Devanagari/Gujarati. Anything else is left out of the draft — you can add custom items on the job screen.
-- Spoken digits are only understood as English words ("zero five") or numerals; Hindi/Gujarati digit *words* are not.
+- Plates: English/Hindi/Gujarati/Hinglish digit words and numerals are normalised; BH-series plates are not supported.
+- Server transcription is optional and **has not been run against a real model or cloud service in this repo's tests** (adapters are unit-tested with fakes). No language has had a real-microphone test yet.
 
 ## Demo
 
@@ -140,4 +146,4 @@ _To be added by the team after a browser run-through (`docs/screenshots/`). Not 
 
 ## Tests
 
-`pytest` (47 backend tests) and `npm test` (13 frontend tests). The real microphone path can only be verified manually in Chrome/Edge — see `docs/MANUAL_TESTS.md`.
+`pytest` (107 backend tests) and `npm test` (35 frontend tests); a 35-utterance text-level extraction check lives in `backend/eval/` (results: `docs/SPEECH_EVAL.md`, with caveats). See `docs/TESTING.md`. The real microphone path can only be verified manually in Chrome/Edge — see `docs/MANUAL_TESTS.md`.

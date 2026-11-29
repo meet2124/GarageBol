@@ -1,4 +1,8 @@
-export type Language = 'gu-IN' | 'hi-IN' | 'en-IN'
+export type Language = 'gu-IN' | 'hi-IN' | 'en-IN' | 'mr-IN' | 'bn-IN' | 'ta-IN' | 'te-IN' | 'kn-IN' | 'ml-IN' | 'pa-IN'
+/** What the user picks in the UI: a concrete language, or let a capable engine detect it. */
+export type LanguageChoice = Language | 'auto'
+export type ProviderChoice = 'auto' | 'browser' | 'server'
+export type ThemeChoice = 'system' | 'light' | 'dark'
 export type Placement = 'front' | 'rear'
 export type ItemKind = 'issue' | 'part' | 'labour'
 export type JobStatus = 'confirmed' | 'in_progress' | 'completed'
@@ -100,8 +104,50 @@ export interface VehicleHistory { registration: string; model: string | null; jo
 export interface PriceItem { key: string; name: string; kind: 'part' | 'labour'; unit_price: number; is_demo: boolean }
 export interface Stats { confirmed: number; in_progress: number; completed: number; today: number }
 
-export type VoiceStage = 'idle' | 'listening' | 'processing' | 'confirming' | 'saving' | 'saved'
+export type VoiceStage = 'idle' | 'listening' | 'transcribing' | 'processing' | 'confirming' | 'saving' | 'saved'
 export type VoiceErrorKind =
   | 'unsupported' | 'permission' | 'no-speech' | 'no-microphone' | 'speech-network' | 'speech-language'
-  | 'offline' | 'backend' | 'rejected' | 'unknown'
+  | 'offline' | 'backend' | 'rejected' | 'server-speech' | 'unknown'
 export interface VoiceError { kind: VoiceErrorKind; message: string }
+
+export interface Correction { heard: string; suggestion: string; start: number; end: number; reason: string }
+
+export interface SpeechProviderInfo {
+  id: string
+  label: string
+  kind: 'browser' | 'local' | 'cloud'
+  available: boolean
+  reason: string
+  runs_on: string
+  supports_auto_detect: boolean
+  supports_code_switching: string
+  server_side: boolean
+  languages_claimed: string[]
+  tested_languages: string[]
+}
+export interface ProvidersResponse {
+  providers: SpeechProviderInfo[]
+  server_transcription_available: boolean
+  languages: string[]
+  max_upload_bytes: number
+  note: string
+}
+export interface TranscribeResponse {
+  transcript: string
+  provider: string
+  language_requested: string
+  detected_language: string | null
+  confidence: number | null
+  duration_ms: number
+  warnings: string[]
+  proposed_corrections: Correction[]
+}
+export interface RegistrationParse {
+  status: 'valid' | 'invalid' | 'partial' | 'missing'
+  original: string
+  normalized: string | null
+  formatted: string | null
+  interpreted: string | null
+  parts: Record<string, string>
+  problems: string[]
+}

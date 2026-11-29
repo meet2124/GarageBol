@@ -38,7 +38,7 @@ export function RepairItemsEditor({ rows, onChange, priceList, readOnly }: {
     <div>
       <ul className="space-y-2">
         {rows.map((r, i) => (
-          <li key={r.id ?? `new-${i}`} className="rounded-xl border border-line bg-white p-3">
+          <li key={r.id ?? `new-${i}`} className="rounded-xl border border-line bg-panel p-3">
             <div className="flex items-start gap-2">
               <input
                 aria-label={`Name of item ${i + 1}`}
@@ -54,7 +54,7 @@ export function RepairItemsEditor({ rows, onChange, priceList, readOnly }: {
               )}
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-3">
-              <select aria-label={`Type of ${r.name}`} value={r.kind} disabled={readOnly} onChange={(e) => set(i, { kind: e.target.value as ItemKind, unit_price: e.target.value === 'issue' ? null : r.unit_price })} className="min-h-10 rounded-lg border border-line bg-white px-2 text-sm">
+              <select aria-label={`Type of ${r.name}`} value={r.kind} disabled={readOnly} onChange={(e) => set(i, { kind: e.target.value as ItemKind, unit_price: e.target.value === 'issue' ? null : r.unit_price })} className="min-h-10 rounded-lg border border-line bg-panel px-2 text-sm">
                 <option value="issue">Reported issue</option>
                 <option value="part">Part</option>
                 <option value="labour">Labour</option>
@@ -90,11 +90,11 @@ export function RepairItemsEditor({ rows, onChange, priceList, readOnly }: {
 
       {!readOnly && (
         <div className="mt-3">
-          <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-ink-soft">Add from price list <span className="font-medium normal-case">(demonstration prices)</span></p>
+          <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-ink-soft">Add from price list <span className="font-medium normal-case">(demonstration prices)</span></p>
           <div className="flex flex-wrap gap-2">
             {priceList.map((p) => (
               <button key={p.key} onClick={() => onChange([...rows, { name: p.name, kind: p.kind, placement: null, quantity: 1, unit_price: p.unit_price, catalog_key: null }])}
-                className="min-h-10 rounded-full border border-line bg-white px-3 text-sm font-semibold hover:bg-brand-soft">
+                className="min-h-10 rounded-full border border-line bg-panel px-3 text-sm font-semibold hover:bg-brand-soft">
                 + {p.name} · {rupees(p.unit_price)}
               </button>
             ))}
@@ -108,7 +108,7 @@ export function RepairItemsEditor({ rows, onChange, priceList, readOnly }: {
       <dl className="mt-4 space-y-1 rounded-xl bg-surface p-3 text-sm">
         <div className="flex justify-between"><dt>Parts</dt><dd className="font-semibold">{rupees(t.parts)}</dd></div>
         <div className="flex justify-between"><dt>Labour</dt><dd className="font-semibold">{rupees(t.labour)}</dd></div>
-        <div className="flex justify-between border-t border-line pt-1 text-base font-extrabold"><dt>Subtotal</dt><dd>{rupees(t.subtotal)}</dd></div>
+        <div className="flex justify-between border-t border-line pt-1 text-base font-semibold"><dt>Subtotal</dt><dd>{rupees(t.subtotal)}</dd></div>
         {t.unpriced.length > 0 && <p className="pt-1 font-semibold text-wait">Price needed for: {t.unpriced.join(', ')}. These are not counted in the subtotal.</p>}
       </dl>
     </div>

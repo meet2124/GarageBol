@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, PlainSerializer, field_valida
 UTCDatetime = Annotated[
     dt.datetime, PlainSerializer(lambda d: d.isoformat() + ("Z" if d.tzinfo is None else ""), return_type=str)
 ]
-Language = Literal["gu-IN", "hi-IN", "en-IN"]
+Language = Literal["gu-IN", "hi-IN", "en-IN", "mr-IN", "bn-IN", "ta-IN", "te-IN", "kn-IN", "ml-IN", "pa-IN"]
 Placement = Literal["front", "rear"]
 ItemKind = Literal["issue", "part", "labour"]
 JobStatus = Literal["confirmed", "in_progress", "completed"]

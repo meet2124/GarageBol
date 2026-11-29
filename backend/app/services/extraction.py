@@ -11,7 +11,10 @@ from app.services.catalog import (
     CATALOG,
     CATALOG_BY_KEY,
     DIGIT_WORDS,
+    LATIN_LETTER_NAMES,
     LETTER_NAMES,
+    REPEAT_WORDS,
+    fold,
     PLACEMENT_WORDS,
     SCRIPT_DIGITS,
     SPOKEN_DIGITS,
@@ -47,16 +50,25 @@ def _split_letter_names(tok: str) -> str | None:
 
 
 def _plate_text(text: str) -> str:
-    out = []
+    out: list[str] = []
+    repeat = 1
     for tok in _TOKEN_RE.findall(text.translate(SCRIPT_DIGITS)):
-        if tok.lower() in DIGIT_WORDS:
-            out.append(DIGIT_WORDS[tok.lower()])
+        key = fold(tok)
+        if key in REPEAT_WORDS:  # "double five" -> 55
+            repeat = REPEAT_WORDS[key]
+        elif key in DIGIT_WORDS:
+            out.extend([DIGIT_WORDS[key]] * repeat)
+            repeat = 1
         elif tok in LETTER_NAMES:
             out.append(LETTER_NAMES[tok])
+        elif key in LATIN_LETTER_NAMES:
+            out.append(LATIN_LETTER_NAMES[key])
         elif tok.isascii():
             out.append(tok.upper())
         elif (split := _split_letter_names(tok)) is not None:
             out.extend(split.split())
+        if key not in REPEAT_WORDS and key not in DIGIT_WORDS:
+            repeat = 1
     merged: list[str] = []
     prev_single = False
     for tok in out:  # spoken letters arrive one by one ("G J", "A B"): glue short single-letter runs back together

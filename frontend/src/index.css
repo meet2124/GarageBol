@@ -1,28 +1,78 @@
 @import "tailwindcss";
 
-@theme {
-  --font-sans: "Noto Sans", "Noto Sans Devanagari", "Noto Sans Gujarati", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
-  --color-ink: #0f1b3d;
-  --color-ink-soft: #46506b;
-  --color-surface: #f6f7fb;
-  --color-line: #dde2ee;
-  --color-brand: #1d4ed8;
-  --color-brand-dark: #1e3fae;
-  --color-brand-soft: #e8efff;
-  --color-ok: #15803d;
-  --color-ok-soft: #e4f6ea;
-  --color-wait: #b45309;
-  --color-wait-soft: #fff3dc;
-  --color-bad: #b91c1c;
-  --color-bad-soft: #fde8e8;
+/* ---- Design tokens. Light is default; dark follows the OS unless the user picks a theme in Settings. ---- */
+:root {
+  --bg: #f4f5f8;
+  --panel: #ffffff;
+  --panel-2: #eef0f5;
+  --line: #dde1ea;
+  --ink: #0d1424;
+  --ink-soft: #566178;
+  --faint: #b9c0cf;
+  --brand: #2557e6;
+  --brand-dark: #1b44bd;
+  --brand-soft: #e7eeff;
+  --ok: #12794a;
+  --ok-soft: #e3f5ec;
+  --wait: #9a5b06;
+  --wait-soft: #fff1d6;
+  --bad: #b3261e;
+  --bad-soft: #fde9e7;
+  --nav: #0b1530;
+  --nav-ink: #c9d3ee;
+  --ring: #6f97ff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #090e1c; --panel: #111a2f; --panel-2: #18233f; --line: #25324f; --ink: #e8ecf6; --ink-soft: #98a4be; --faint: #3a4866;
+    --brand: #4a78f5; --brand-dark: #6d91ff; --brand-soft: #172a57; --ok: #43c68a; --ok-soft: #10301f; --wait: #f0b24d; --wait-soft: #35280d;
+    --bad: #ff8077; --bad-soft: #3b1714; --nav: #070b17; --nav-ink: #aab6d6; --ring: #86a6ff;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #090e1c; --panel: #111a2f; --panel-2: #18233f; --line: #25324f; --ink: #e8ecf6; --ink-soft: #98a4be; --faint: #3a4866;
+  --brand: #4a78f5; --brand-dark: #6d91ff; --brand-soft: #172a57; --ok: #43c68a; --ok-soft: #10301f; --wait: #f0b24d; --wait-soft: #35280d;
+  --bad: #ff8077; --bad-soft: #3b1714; --nav: #070b17; --nav-ink: #aab6d6; --ring: #86a6ff;
+}
+
+@theme inline {
+  --font-sans: "Inter", "Noto Sans", "Noto Sans Devanagari", "Noto Sans Gujarati", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+  --color-surface: var(--bg);
+  --color-panel: var(--panel);
+  --color-panel-2: var(--panel-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-faint: var(--faint);
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
+  --color-brand-soft: var(--brand-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-wait: var(--wait);
+  --color-wait-soft: var(--wait-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-nav: var(--nav);
+  --color-nav-ink: var(--nav-ink);
 }
 
 html, body, #root { min-height: 100%; }
-body { background: var(--color-surface); color: var(--color-ink); font-family: var(--font-sans); -webkit-tap-highlight-color: transparent; }
-:focus-visible { outline: 3px solid #93b4ff; outline-offset: 2px; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 15px; line-height: 1.5;
+  -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased;
+}
+:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; border-radius: 6px; }
+input, select, textarea { color: var(--ink); background: var(--panel); }
+input::placeholder { color: var(--ink-soft); opacity: .7; }
+::selection { background: var(--brand-soft); }
+.plate { font-family: var(--font-mono); letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+.skeleton { background: linear-gradient(90deg, var(--panel-2) 25%, var(--line) 50%, var(--panel-2) 75%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; border-radius: 8px; }
 
-@keyframes bar { 0%, 100% { transform: scaleY(0.25); } 50% { transform: scaleY(1); } }
-@keyframes ring { 0% { transform: scale(1); opacity: .5; } 100% { transform: scale(1.7); opacity: 0; } }
-.wave-bar { animation: bar 0.9s ease-in-out infinite; transform-origin: center; }
-.mic-ring { animation: ring 1.6s ease-out infinite; }
-@media (prefers-reduced-motion: reduce) { .wave-bar, .mic-ring { animation: none; } }
+@keyframes shimmer { to { background-position: -200% 0; } }
+@keyframes ring { 0% { transform: scale(1); opacity: .45; } 100% { transform: scale(1.65); opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.mic-ring { animation: ring 1.7s ease-out infinite; }
+.rise { animation: rise .22s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .mic-ring, .rise, .skeleton { animation: none; } * { transition-duration: 0s !important; } }

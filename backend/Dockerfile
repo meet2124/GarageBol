@@ -5,6 +5,9 @@ WORKDIR /srv
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+# Optional local speech engine. Off by default so the image stays small and startup never downloads a model.
+ARG INSTALL_LOCAL_STT=false
+RUN if [ "$INSTALL_LOCAL_STT" = "true" ]; then pip install --no-cache-dir faster-whisper; fi
 
 COPY app ./app
 # Non-root user; /data is the persistent SQLite volume
